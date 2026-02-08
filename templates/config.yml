@@ -1,0 +1,17 @@
+language: "{{language}}"
+data_dir: "{{data_dir}}"
+webhook:
+  enabled: false
+  url: ""
+  type: feishu
+reminder:
+  quiet_hours:
+    start: "22:00"
+    end: "08:00"
+  frequency:
+    daily: true
+    weekly: true
+    monthly: true
+agent:
+  platform: claude
+  commands_dir: .claude/commands

@@ -1,0 +1,43 @@
+{
+  "name": "lifekit",
+  "version": "1.0.0",
+  "description": "LifeKit - 基于 Dan Koe 框架的生命系统环境配置工具",
+  "type": "module",
+  "bin": {
+    "lifekit": "dist/bin/lifekit.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "tsx watch src/bin/lifekit.ts"
+  },
+  "keywords": [
+    "lifekit",
+    "dan-koe",
+    "life-management",
+    "cli"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^8.2.0",
+    "commander": "^14.0.3",
+    "fs-extra": "^11.3.3",
+    "yaml": "^2.8.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^25.2.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  }
+}
