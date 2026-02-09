@@ -1,156 +1,92 @@
-# Tasks: LifeKit CLI
+# Tasks: LifeKit CLI v2 — Init Redesign
 
 **Input**: Design documents from `/specs/001-lifekit-cli/`
-**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+**Prerequisites**: plan.md (v2), spec.md, research.md (v2), data-model.md (v2), contracts/ (init.md v2, init-agent.md)
 
-**Tests**: Included per Constitution Principle III (Test-First Development).
+**Note**: v2 iteration on existing v1 codebase (66 passing tests, commit `b4e8b30`). All v1 tasks are complete. This file covers only the v2 changes: move interactive guidance from CLI to Agent command `/lifekit.init`.
 
-**Organization**: Tasks grouped by user story. US1 (init CLI) contains all TypeScript code. US2-US5 deliver Agent command template content (Markdown instruction files).
+**Tests**: Included — v1 has existing test coverage that must be updated for v2 behavior.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies)
-- **[Story]**: Which user story this task belongs to (e.g., US1, US2)
-- Include exact file paths in descriptions
+- **[Story]**: Which user story this task belongs to
 
 ---
 
-## Phase 1: Setup (Shared Infrastructure)
+## Phase 1: Setup (Dependency & Configuration Changes)
 
-**Purpose**: Project initialization, TypeScript/Vitest configuration, dependency installation
+**Purpose**: Remove deprecated dependency, update project configuration for v2
 
-- [x] T001 Create project directory structure per plan.md: `src/bin/`, `src/commands/`, `src/models/`, `src/services/`, `src/lib/`, `templates/commands/`, `templates/data/foundation/`, `templates/data/daily/`, `templates/data/reviews/`, `templates/data/projects/`, `templates/data/reminders/`, `templates/scripts/`, `tests/unit/models/`, `tests/unit/services/`, `tests/unit/lib/`, `tests/integration/`, `tests/contract/`
-- [x] T002 Initialize npm project with `package.json`: name `lifekit`, `bin` entry `dist/bin/lifekit.js`, production deps (commander, @inquirer/prompts, zod, yaml, fs-extra), dev deps (typescript, vitest, tsx, @types/fs-extra, @types/node), `files` field includes `dist/` and `templates/`
-- [x] T003 [P] Configure TypeScript in `tsconfig.json`: strict mode enabled, ESM module output, Node20+ target, `outDir: dist/`, include `src/`
-- [x] T004 [P] Configure Vitest in `vitest.config.ts` and add npm scripts in `package.json`: `build`, `test`, `dev` (tsx watch mode)
+- [X] T001 [P] Remove `@inquirer/prompts` from `package.json` dependencies and run `npm install` to update lockfile
+- [X] T002 [P] Remove `--resume` and `--module` options from Commander definition in `src/bin/lifekit.ts`; add `--language <code>` option; pass `language` to `initCommand`; update description to reference `/lifekit.init`
 
-**Checkpoint**: Project compiles (`tsc --noEmit`) and `vitest run` executes with zero tests
+**Checkpoint**: Project compiles without `@inquirer/prompts`. CLI accepts new flag signature: `lifekit init [--data-dir <path>] [--language <code>] [--json]`
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Core models and utilities that ALL user stories depend on
+**Purpose**: No blocking foundational changes required for v2
 
-**CRITICAL**: No user story work can begin until this phase is complete
+The existing models (`src/models/`), services (`src/services/scaffold.ts`, `src/services/webhook.ts`), and lib modules (`src/lib/`) are unchanged. The `FOUNDATION_MODULES` array in `src/models/foundation.ts` retains `mentors` — mentors are optional, not removed from the data model.
 
-- [x] T005 [P] Implement ConfigSchema zod model in `src/models/config.ts` per data-model.md: language, data_dir, webhook (enabled, url, type), reminder (quiet_hours, frequency), agent (platform, commands_dir) with defaults
-- [x] T006 [P] Implement Foundation entity schemas in `src/models/foundation.ts` per data-model.md: AntiVisionSchema, VisionSchema, ConstraintSchema, GoalHierarchySchema, MentorSchema — frontmatter-only validation (created, updated, module literal fields)
-- [x] T007 [P] Implement YAML read/write utility in `src/lib/yaml.ts`: `readYaml<T>(path, schema)` with zod parse, `writeYaml(path, data)` using yaml package
-- [x] T008 [P] Implement path resolution utility in `src/lib/paths.ts`: `expandHome(path)` replaces `~`, `resolveDataDir(configPath)`, `getFoundationPath(dataDir, module)`, `getDailyPath(dataDir, date)`
-- [x] T009 Create public API entry in `src/index.ts`: re-export models, services, and lib modules
-
-**Checkpoint**: Foundation ready — user story implementation can now begin
+**Checkpoint**: Foundation unchanged — user story implementation can begin.
 
 ---
 
-## Phase 3: User Story 1 — 生命系统初始化 (Priority: P1) MVP
+## Phase 3: User Story 1 — 生命系统初始化 v2 (Priority: P1)
 
-**Goal**: `lifekit init` interactive CLI that creates data directory, guides user through 5 foundation modules, generates Agent command files, config, and optional webhook push script.
+**Goal**: CLI becomes zero-interaction scaffolding tool; new Agent command `/lifekit.init` implements three-stage psychological excavation per `contracts/init-agent.md`.
 
-**Independent Test**: Run `lifekit init` in temp directory, verify all expected files created with valid content.
+**Independent Test**: Run `lifekit init --data-dir /tmp/test`, verify: (1) directory structure created, (2) 7 Agent commands in `.claude/commands/`, (3) valid `config.yml`, (4) `foundation/` dir exists but empty, (5) no interactive prompts. Verify `lifekit.init.md` content matches contract.
 
 ### Tests for User Story 1
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+> **NOTE: Update existing tests to match v2 behavior. Tests should FAIL before implementation changes.**
 
-- [x] T010 [P] [US1] Unit tests for config model in `tests/unit/models/config.test.ts`: valid config accepted, invalid webhook URL rejected, unknown platform rejected, defaults applied correctly
-- [x] T011 [P] [US1] Unit tests for foundation model in `tests/unit/models/foundation.test.ts`: each schema accepts valid frontmatter, rejects missing/wrong fields
-- [x] T012 [P] [US1] Unit tests for yaml utility in `tests/unit/lib/yaml.test.ts`: readYaml parses valid YAML with schema validation, writeYaml produces parseable output, round-trip preserves data
-- [x] T013 [P] [US1] Unit tests for paths utility in `tests/unit/lib/paths.test.ts`: expandHome replaces `~`, getFoundationPath returns correct subpath per module name
-- [x] T014 [P] [US1] Unit tests for scaffold service in `tests/unit/services/scaffold.test.ts`: creates all expected subdirectories (foundation/, daily/, reviews/weekly/, reviews/monthly/, reviews/yearly/, projects/, reminders/), idempotent on re-run
-- [x] T015 [P] [US1] Unit tests for template service in `tests/unit/services/template.test.ts`: copies template files to target, replaces `{{var}}` placeholders with provided values, preserves directory structure
-- [x] T016 [P] [US1] Unit tests for webhook service in `tests/unit/services/webhook.test.ts`: generates executable push script with correct webhook URL/type, skips generation when webhook disabled
-- [x] T017 [P] [US1] Contract test for config schema in `tests/contract/config-schema.test.ts`: validate `templates/config.yml` template matches ConfigSchema after variable substitution
-- [x] T018 [P] [US1] Contract test for Agent command files in `tests/contract/commands.test.ts`: snapshot test all 6 files in `templates/commands/`, verify each has YAML frontmatter with `description` field
-- [x] T019 [US1] Integration test for full init flow in `tests/integration/init.test.ts`: mock @inquirer/prompts responses, run init in temp directory, verify foundation/*.md files (5), config.yml, .claude/commands/lifekit.*.md files (6), directory structure (daily/, reviews/, projects/, reminders/)
+- [X] T003 [P] [US1] Update `tests/integration/init.test.ts`: rewrite "full init flow" test — remove `copyFoundationTemplates` step and all foundation content assertions (`anti_vision_content`, `vision_*`, `constraints_content`, `goals_*`, `mentors_content` variables), remove foundation file existence checks (5 files), verify 7 Agent commands (was 6, add `lifekit.init.md`), add assertion that `foundation/` dir exists but contains no files, keep config.yml/reminders/directory structure assertions unchanged
+- [X] T004 [P] [US1] Update `tests/contract/commands.test.ts`: add `'lifekit.init.md'` to `expectedFiles` array, change existence assertion description from "all 6" to "all 7", add snapshot test block for `lifekit.init.md`
+- [X] T005 [P] [US1] Update `tests/unit/services/template.test.ts`: remove `copyFoundationTemplates` describe block (function will be removed from template service); keep `replaceVariables` and `copyAgentCommands` tests unchanged
 
 ### Implementation for User Story 1
 
-- [x] T020 [P] [US1] Create foundation data template files in `templates/data/foundation/`: anti-vision.md, vision.md, constraints.md, goals.md, mentors.md — each with YAML frontmatter (`created: {{date}}`, `updated: {{date}}`, `module: <name>`) and Markdown section headers per data-model.md entity definitions
-- [x] T021 [P] [US1] Create config template in `templates/config.yml`: full ConfigSchema structure with `{{language}}` and `{{data_dir}}` placeholders, webhook disabled by default, all reminder frequencies enabled
-- [x] T022 [P] [US1] Create reminders template in `templates/data/reminders/pending.md`: frontmatter with `last_checked` placeholder, empty action and passive acceptance sections per data-model.md Reminder entity
-- [x] T023 [P] [US1] Create push script template in `templates/scripts/lifekit-push.sh`: bash script with `{{webhook_url}}` and `{{webhook_type}}` placeholders, grep config.yml for settings, grep pending.md for unchecked reminders, curl POST (feishu JSON format and telegram sendMessage format), exponential backoff on 429, log results to push-log.md, chmod 755
-- [x] T024 [US1] Implement scaffold service in `src/services/scaffold.ts`: `createDataDirectories(dataDir)` using fs-extra ensureDir for all subdirectories per data-model.md directory layout
-- [x] T025 [US1] Implement template service in `src/services/template.ts`: `copyAgentCommands(templateDir, targetDir)` copies 6 command .md files, `copyFoundationTemplates(templateDir, dataDir, vars)` copies and substitutes foundation templates, `replaceVariables(content, vars)` for `{{key}}` substitution
-- [x] T026 [US1] Implement webhook service in `src/services/webhook.ts`: `generatePushScript(templateDir, dataDir, webhookConfig)` copies lifekit-push.sh template, substitutes webhook URL/type, sets executable permission
-- [x] T027 [US1] Implement init command handler in `src/commands/init.ts`: interactive flow using @inquirer/prompts — (1) language select, (2) create data dir + config.yml, (3) guide 5 foundation modules sequentially (anti-vision via editor, vision via editor, constraints via input loop, goals via editor, mentors via input loop), (4) webhook config (confirm → url/type input), (5) call scaffold/template/webhook services, (6) copy Agent commands to `.claude/commands/`, (7) `--resume` flag: detect existing foundation files and skip completed modules, (8) `--module` flag: update single module with history preservation per FR-017, (9) `--json` flag: JSON output
-- [x] T028 [US1] Create CLI entry point in `src/bin/lifekit.ts`: `#!/usr/bin/env node`, Commander program with name `lifekit`, version from package.json, init as default action, options: --resume, --module, --json, --data-dir
-- [x] T029 [US1] Create skeleton Agent command template files in `templates/commands/`: lifekit.daily.md, lifekit.review.md, lifekit.capture.md, lifekit.summary.md, lifekit.remind.md, lifekit.config.md — each with valid YAML frontmatter (description + handoffs per research.md speckit pattern) and placeholder body text (full content authored in US2-US5)
+- [X] T006 [US1] Rewrite `src/commands/init.ts` as zero-interaction command per `contracts/init.md`: remove all `@inquirer/prompts` imports and all interactive functions (`guideAntiVision`, `guideVision`, `guideConstraints`, `guideGoals`, `guideMentors`, `guideModule`, `isModuleComplete`, `addHistoryVersion`); remove `MODULE_LABELS` constant; update `InitOptions` interface (remove `resume`/`module`, add `language`); update `InitResult` type (remove `modules`/`webhook_script_generated`); implement new flow: (1) detect language from `--language` flag or `$LANG`/`$LC_ALL` env or default `en`, (2) check if config.yml exists for re-run detection, (3) create data directories via `createDataDirectories`, (4) generate config.yml via `copyConfigTemplate`, (5) copy reminders template, (6) copy 7 Agent commands, (7) output success message with `/lifekit.init` prompt; support `--json` flag with JSON output per contract
+- [X] T007 [US1] Update `src/services/template.ts`: remove `copyFoundationTemplates` function export; remove unused `readdirSync` import if no longer needed; keep `replaceVariables`, `getTemplatesDir`, `copyAgentCommands`, `copyConfigTemplate`, `copyRemindersTemplate` unchanged
+- [X] T008 [US1] Create `templates/commands/lifekit.init.md` — three-stage psychological excavation Agent command per `contracts/init-agent.md`: YAML frontmatter (`description: "三阶段心理挖掘引导 — 建立主权系统基础"`), opening section (30-min commitment warning verbatim, language detection from config.yml), Stage 1 "黑暗之井" (Anti-Vision): intro text verbatim + 4 backbone questions (容忍度检查, 行为真相, 轨迹模拟, 终局成本) + follow-up rules (0-1 per question) + write `foundation/anti-vision.md` format, Stage 2 "身份蜕皮" (Constraints): intro text verbatim + 3 backbone questions (身份剥离, 保护机制, 硬性边界) + write `foundation/constraints.md` format, Stage 3 "黎明曙光" (Vision + Goals): intro text verbatim + 3 backbone questions (三秒钟魔法, 新身份宣言, 第一步杠杆) + write `foundation/vision.md` and `foundation/goals.md` format, stage resume logic (check foundation file existence), skip protection warning verbatim, style guide (Socratic, concise, no over-praise), handoff message to `/lifekit.daily`
+- [X] T009 [US1] Delete 5 foundation template files and directory: remove `templates/data/foundation/anti-vision.md`, `templates/data/foundation/vision.md`, `templates/data/foundation/constraints.md`, `templates/data/foundation/goals.md`, `templates/data/foundation/mentors.md`, and the `templates/data/foundation/` directory
+- [X] T010 [US1] Add repeated-run detection in `src/commands/init.ts`: if `config.yml` already exists at `dataDir`, output message that environment is already initialized, check if any foundation files are missing and suggest running `/lifekit.init` to complete psychological excavation, do not overwrite existing data; in `--json` mode output `{"status": "already_initialized", ...}`
 
-**Checkpoint**: `lifekit init` runs end-to-end. All foundation files, config, Agent commands, and push script generated correctly. US1 fully functional and testable.
+**Checkpoint**: `lifekit init` runs zero-interaction, creates dirs + config + 7 Agent commands. `lifekit.init.md` contains full three-stage excavation script. All v2 tests pass.
 
 ---
 
-## Phase 4: User Story 2 — 每日杠杆任务管理 (Priority: P2)
+## Phase 4: Agent Command Template Updates (Priority: P2-P5)
 
-**Goal**: Full Agent command template content for `/lifekit.daily` and `/lifekit.capture`, enabling daily lever task management, enthusiasm tracking, journaling, and quick capture.
+**Goal**: Update existing 6 Agent command templates to reference `/lifekit.init` for initialization check instead of CLI `lifekit init`.
 
-**Independent Test**: After init, verify templates contain complete Agent instructions per contracts/daily.md and contracts/capture.md. Snapshot tests updated.
+**Independent Test**: Read each template file, verify init check message references `/lifekit.init` (Agent command) for foundation completion, not CLI `lifekit init`.
 
-### Implementation for User Story 2
+- [X] T011 [P] [US2] Update `templates/commands/lifekit.daily.md`: change initialization check message to reference `/lifekit.init` for foundation file completion
+- [X] T012 [P] [US3] Update `templates/commands/lifekit.review.md`: same init check update — reference `/lifekit.init`
+- [X] T013 [P] [US2] Update `templates/commands/lifekit.capture.md`: same init check update — reference `/lifekit.init`
+- [X] T014 [P] [US5] Update `templates/commands/lifekit.summary.md`: same init check update — reference `/lifekit.init`
+- [X] T015 [P] [US4] Update `templates/commands/lifekit.remind.md`: same init check update — reference `/lifekit.init`
+- [X] T016 [P] [US2] Update `templates/commands/lifekit.config.md`: same init check update — reference `/lifekit.init`
 
-- [x] T030 [P] [US2] Author full content for `templates/commands/lifekit.daily.md` per contracts/daily.md: YAML frontmatter (description, handoffs to capture + review), Agent instructions — read config.yml for data_dir/language, check foundation/ exists, create/read daily/YYYY-MM-DD.md, lever task CRUD (1-3 tasks, GFM checkboxes, first-task-first rule FR-004), enthusiasm block recording (topic + duration + optional project), self-inquiry (curated prompts referencing vision/constraints), data file paths table, output format, frontmatter schema (date, lever_count, completed, enthusiasm_minutes)
-- [x] T031 [P] [US2] Author full content for `templates/commands/lifekit.capture.md` per contracts/capture.md: YAML frontmatter (description, handoffs to daily), Agent instructions — read config.yml, check foundation/ exists, auto-create daily file if missing (minimal structure), append `$ARGUMENTS` text to `## 日志` as `### 灵感捕获 HH:mm`, zero-friction (no prompts, no confirmation), confirm success
-- [x] T032 [US2] Update snapshot tests in `tests/contract/commands.test.ts` for lifekit.daily.md and lifekit.capture.md with full content
-
-**Checkpoint**: `/lifekit.daily` and `/lifekit.capture` Agent commands fully instructed. Snapshot tests pass.
-
----
-
-## Phase 5: User Story 3 — 周期性回顾与校准 (Priority: P3)
-
-**Goal**: Full Agent command template content for `/lifekit.review`, enabling weekly/monthly/yearly review cycles with two-week rule, milestone tracking, and goal reassessment.
-
-**Independent Test**: After init, verify template contains complete Agent instructions per contracts/review.md. Snapshot test updated.
-
-### Implementation for User Story 3
-
-- [x] T033 [US3] Author full content for `templates/commands/lifekit.review.md` per contracts/review.md: YAML frontmatter (description, handoffs to summary + daily), Agent instructions — (weekly) read 7 daily files, aggregate metrics (lever completion rate, enthusiasm minutes, journal count), compare with previous week review, execute two-week rule FR-008 (consecutive 2-week zero progress → flag + suggest adjustment), create reviews/weekly/YYYY-WNN.md, attach passive acceptance FR-012; (monthly) aggregate weekly reviews, read projects/, calculate milestone completion %, flag upcoming deadlines, guide next month project definition FR-009, create reviews/monthly/YYYY-MM.md; (yearly) aggregate monthly reviews, read foundation/, vision evolution summary, completed projects showcase, guide goal hierarchy reassessment FR-010, create reviews/yearly/YYYY.md; data file paths table, review frontmatter schema per data-model.md
-- [x] T034 [US3] Update snapshot test in `tests/contract/commands.test.ts` for lifekit.review.md with full content
-
-**Checkpoint**: `/lifekit.review weekly|monthly|yearly` Agent command fully instructed. Snapshot test passes.
+**Checkpoint**: All 7 Agent command templates consistent. Init check messages reference `/lifekit.init`.
 
 ---
 
-## Phase 6: User Story 4 — 智能提醒与被动接受 (Priority: P4)
+## Phase 5: Polish & Cross-Cutting Concerns
 
-**Goal**: Full Agent command template content for `/lifekit.remind` and `/lifekit.config`, enabling reminder management, passive acceptance delivery, and configuration viewing/editing.
+**Purpose**: Snapshot regeneration, full validation, build verification
 
-**Independent Test**: After init, verify templates contain complete Agent instructions per contracts/remind.md and contracts/config.md. Snapshot tests updated.
-
-### Implementation for User Story 4
-
-- [x] T035 [P] [US4] Author full content for `templates/commands/lifekit.remind.md` per contracts/remind.md: YAML frontmatter (description, handoffs to daily), Agent instructions — read config.yml for data_dir + reminder config, check reminders/pending.md for queued reminders, generate new reminders (overdue lever tasks from recent daily files → action reminder, project milestones within 3 days from projects/ → project reminder, phase-matched passive acceptance FR-012: daily=emotional labor, weekly=feedback delay, monthly=failure signal value, yearly=vision evolution), display all pending reminders, append new reminders to pending.md, mark viewed as delivered, note that webhook push is handled separately by lifekit-push.sh
-- [x] T036 [P] [US4] Author full content for `templates/commands/lifekit.config.md` per contracts/config.md: YAML frontmatter (description), Agent instructions — read config.yml, display all settings in structured format (language, data_dir, webhook.*, reminder.*, agent.*), modify config on user instruction (validate against ConfigSchema types/ranges), use Edit tool to update config.yml, confirm changes, configurable items table per contract
-- [x] T037 [US4] Update snapshot tests in `tests/contract/commands.test.ts` for lifekit.remind.md and lifekit.config.md with full content
-
-**Checkpoint**: `/lifekit.remind` and `/lifekit.config` Agent commands fully instructed. Snapshot tests pass.
-
----
-
-## Phase 7: User Story 5 — 进度总结与偏差检测 (Priority: P5)
-
-**Goal**: Full Agent command template content for `/lifekit.summary`, enabling AI-driven progress summarization, trend analysis, deviation detection, and corrective suggestions.
-
-**Independent Test**: After init, verify template contains complete Agent instructions per contracts/summary.md. Snapshot test updated.
-
-### Implementation for User Story 5
-
-- [x] T038 [US5] Author full content for `templates/commands/lifekit.summary.md` per contracts/summary.md: YAML frontmatter (description, handoffs to review), Agent instructions — read config.yml, validate minimum 4 weeks of daily data (show current data count if insufficient), aggregate all activity data (daily/, reviews/, projects/, foundation/), AI analysis instructions: trend analysis (completion rate, enthusiasm time, journal activity over time), identify strongest/weakest areas, pattern insights, personalized suggestions; deviation detection FR-014: compare daily task patterns with foundation/vision.md keywords per dimension, check constraint compliance with foundation/constraints.md, detect vision-action inconsistency, cite specific vision statements and deviating tasks; corrective suggestions FR-015: present actionable corrections, user accepts → Agent uses Edit tool to update foundation/goal/constraint Markdown files, user rejects with reason → record reason and suppress similar alerts for configurable period; output format per contract (trends table, strongest/weakest areas, deviation report with citations, suggestion prompts)
-- [x] T039 [US5] Update snapshot test in `tests/contract/commands.test.ts` for lifekit.summary.md with full content
-
-**Checkpoint**: `/lifekit.summary` Agent command fully instructed with AI analysis, deviation detection, and correction flow. Snapshot test passes.
-
----
-
-## Phase 8: Polish & Cross-Cutting Concerns
-
-**Purpose**: Final validation, build verification, end-to-end flow check
-
-- [x] T040 [P] Run full test suite and verify all passing: `npm test` — unit, integration, and contract tests green
-- [x] T041 [P] Validate npm package build: `npm run build` succeeds, `npm pack` includes `dist/` and `templates/`, bin entry resolves correctly
-- [x] T042 Run quickstart.md validation: execute full flow in clean temp directory — `lifekit init` (mocked prompts) → verify `~/.lifekit/` directory structure → verify `.claude/commands/lifekit.*.md` files (6) → verify `config.yml` valid → verify `lifekit-push.sh` generated (if webhook enabled)
+- [X] T017 Delete stale snapshot file `tests/contract/__snapshots__/commands.test.ts.snap` (contains v1 snapshots for 6 commands); snapshots will be regenerated on next test run with 7 commands including `lifekit.init.md`
+- [X] T018 Run full test suite `npm test` — verify all unit, integration, and contract tests pass with v2 changes
+- [X] T019 Build project `npm run build` — verify TypeScript compilation succeeds without any `@inquirer/prompts` type references
+- [X] T020 Manual validation: run `node dist/bin/lifekit.js init --data-dir /tmp/lifekit-v2-test --language zh-CN` — verify zero-interaction execution, check `.claude/commands/` contains 7 `.md` files including `lifekit.init.md`, verify `foundation/` dir is empty, verify `config.yml` has `language: zh-CN`
+- [X] T021 Run quickstart.md validation: verify documented v2 commands (`lifekit init`, `lifekit init --language zh-CN`, `lifekit init --data-dir ~/my-lifekit`, `lifekit init --json`) match actual CLI behavior
 
 ---
 
@@ -159,63 +95,61 @@
 ### Phase Dependencies
 
 - **Setup (Phase 1)**: No dependencies — start immediately
-- **Foundational (Phase 2)**: Depends on Setup — BLOCKS all user stories
-- **US1 (Phase 3)**: Depends on Foundational — BLOCKS US2-US5 (init must exist to copy templates)
-- **US2-US5 (Phases 4-7)**: All depend on US1 completion
-  - Can proceed in parallel (each story edits different template files)
-  - Or sequentially in priority order (P2 → P3 → P4 → P5)
-- **Polish (Phase 8)**: Depends on all user stories being complete
+- **Foundational (Phase 2)**: No work needed
+- **US1 (Phase 3)**: Depends on Phase 1 completion (need @inquirer/prompts removed first)
+- **Agent Updates (Phase 4)**: Can run in parallel with Phase 3 (different template files)
+- **Polish (Phase 5)**: Depends on Phase 3 and Phase 4 completion
 
-### Within Each User Story
+### Within Phase 3 (US1)
 
-- Tests MUST be written and FAIL before implementation (TDD, Constitution III)
-- Models before services (Phase 2 before Phase 3)
-- Services before command handlers
-- Template files can be created in parallel with services
-- Story complete before moving to next priority
+```
+T003, T004, T005 (parallel — update test files)
+    ↓
+T006 (core: rewrite src/commands/init.ts — zero-interaction)
+    ↓
+T007 (depends on T006: remove copyFoundationTemplates from src/services/template.ts)
+    ↓
+T008 (independent: create templates/commands/lifekit.init.md — can start after Phase 1)
+    ↓
+T009 (after T006+T007: delete templates/data/foundation/ — safe once code no longer references them)
+    ↓
+T010 (after T006: add repeated-run detection logic)
+```
+
+Note: T008 (create `lifekit.init.md`) is independent of T006/T007 and can be done in parallel.
 
 ### Parallel Opportunities
 
-- Setup: T003, T004 can run in parallel
-- Foundational: T005, T006, T007, T008 can all run in parallel
-- US1 tests: T010-T018 can all run in parallel
-- US1 templates: T020-T023, T029 can all run in parallel
-- US2: T030, T031 can run in parallel (different files)
-- US4: T035, T036 can run in parallel (different files)
-- Once US1 is complete, US2-US5 can all start in parallel
-- Polish: T040, T041 can run in parallel
+- **Phase 1**: T001, T002 (different files: package.json vs src/bin/lifekit.ts)
+- **Phase 3 Tests**: T003, T004, T005 (different test files)
+- **Phase 3 + Phase 4**: T008 can parallelize with T006/T007; T011-T016 can parallelize with all of Phase 3
+- **Phase 4**: T011, T012, T013, T014, T015, T016 (all different template files)
 
 ---
 
 ## Implementation Strategy
 
-### MVP First (User Story 1 Only)
+### Recommended Order (Single Developer)
 
-1. Complete Phase 1: Setup
-2. Complete Phase 2: Foundational (CRITICAL — blocks all stories)
-3. Complete Phase 3: User Story 1 (init CLI + skeleton templates)
-4. **STOP and VALIDATE**: Run `lifekit init`, verify all files created
-5. Users get working init with basic Agent command files
+1. **Phase 1**: T001 + T002 (parallel) — remove dep, update CLI flags
+2. **Phase 3 Tests**: T003 + T004 + T005 (parallel) — update tests to expect v2 behavior (tests fail)
+3. **Phase 3 Core**: T006 → T007 — rewrite init.ts, clean template.ts
+4. **Phase 3 New**: T008 — create `lifekit.init.md` (~400 lines, largest single task)
+5. **Phase 3 Cleanup**: T009 → T010 — delete old templates, add re-run guard
+6. **Phase 4**: T011-T016 (parallel) — update 6 Agent command templates
+7. **Phase 5**: T017 → T018 → T019 → T020 → T021 — validate everything
 
-### Incremental Delivery
-
-1. Setup + Foundational → Foundation ready
-2. US1 (init) → **MVP!** Working `lifekit init`
-3. US2 (daily + capture templates) → `/lifekit.daily` and `/lifekit.capture` fully functional
-4. US3 (review template) → `/lifekit.review` fully functional
-5. US4 (remind + config templates) → `/lifekit.remind` and `/lifekit.config` fully functional
-6. US5 (summary template) → `/lifekit.summary` fully functional
-7. Polish → Package ready for `npm publish`
+### Total: 21 tasks across 5 phases (Phase 2 has no tasks)
 
 ---
 
 ## Notes
 
-- [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- US1 is the only story with TypeScript code; US2-US5 author Agent instruction Markdown
-- Agent command templates follow speckit pattern: YAML frontmatter (description + handoffs) + Markdown body
-- Template variables use `{{variableName}}` format, replaced by template service during init
-- All data files use Markdown with YAML frontmatter (human-readable, Git-trackable)
-- Production dependencies: 5 (commander, @inquirer/prompts, zod, yaml, fs-extra)
+- v1 commit `b4e8b30` is the baseline; all changes are incremental on existing codebase
+- `lifekit.init.md` is the largest new artifact (~400 lines) — three-stage excavation per `contracts/init-agent.md`
+- Foundation files are now Agent-created during `/lifekit.init` dialogue, not CLI template-copied
+- `src/models/foundation.ts` is intentionally NOT modified — mentors remain in data model as optional
+- Production dependencies: 5 → 4 (remove `@inquirer/prompts`)
+- Agent commands: 6 → 7 (add `lifekit.init.md`)
+- Existing tests for `src/models/`, `src/lib/`, `src/services/scaffold.ts`, `src/services/webhook.ts` remain unchanged
 - Commit after each task or logical group

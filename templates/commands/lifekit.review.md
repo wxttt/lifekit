@@ -29,7 +29,7 @@ $ARGUMENTS
 
 ## 前置条件
 
-1. 读取 `config.yml` 确认系统已初始化；不存在则告知用户运行 `lifekit init`，**停止执行**
+1. 读取 `config.yml` 确认系统已初始化；不存在则告知用户运行 `lifekit init`，**停止执行**。如果 foundation 文件缺失，建议运行 `/lifekit.init` 完成基础数据建立
 2. 验证数据充分性：
    - **周回顾**: `daily/` 中至少 1 天数据
    - **月回顾**: `reviews/weekly/` 中至少 1 周回顾
@@ -50,7 +50,7 @@ $ARGUMENTS
 | 月度项目   | `projects/*.md`                  | 读写  |
 | 愿景/目标  | `foundation/vision.md`           | 读    |
 | 负面愿景   | `foundation/anti-vision.md`      | 读    |
-| 目标层级   | `foundation/goal-hierarchy.md`   | 读    |
+| 目标层级   | `foundation/goals.md`            | 读    |
 | 约束       | `foundation/constraints.md`      | 读    |
 
 ## 语言偏好
@@ -209,7 +209,7 @@ generated: YYYY-MM-DDTHH:mm:ssZ
 1. **回顾成果**：展示每个项目完成情况
 2. **更新状态**：已完成 → 填写成果段落，`status: completed`；继续 → 保持 active 调整里程碑；放弃 → `status: abandoned` 记录原因
 3. **定义新项目**：询问下月交付物，创建 `projects/YYYY-MM-{slug}.md`（frontmatter: title, start_date, end_date, status: planning），引导设定 2-4 个里程碑
-4. **对齐检查**：与 `foundation/goal-hierarchy.md` 中季度聚焦和年度目标对比
+4. **对齐检查**：与 `foundation/goals.md` 中季度聚焦和年度目标对比
 
 #### 步骤 6：生成月回顾文件
 
@@ -252,7 +252,7 @@ Frontmatter: `type: monthly`, `period: YYYY-MM`, `start_date`, `end_date`, `gene
 
 #### 步骤 3：读取愿景和目标
 
-读取 `foundation/` 中：`vision.md`、`anti-vision.md`、`goal-hierarchy.md`、`constraints.md`。
+读取 `foundation/` 中：`vision.md`、`anti-vision.md`、`goals.md`、`constraints.md`。
 
 #### 步骤 4：展示愿景演变和项目成果
 
@@ -264,7 +264,7 @@ Frontmatter: `type: monthly`, `period: YYYY-MM`, `start_date`, `end_date`, `gene
 
 以交互对话方式逐层评估：
 
-1. **展示当前目标层级**：呈现 `goal-hierarchy.md` 完整内容
+1. **展示当前目标层级**：呈现 `goals.md` 完整内容
 2. **逐层评估**：
    - **10 年方向**：此方向是否仍然正确？
    - **1 年转型目标**：逐项检查完成状态，讨论延续项
@@ -325,7 +325,7 @@ generated: "YYYY-MM-DDTHH:mm:ssZ"    # 生成时间（ISO 8601）
 
 | 场景                       | 处理方式                                    |
 |----------------------------|---------------------------------------------|
-| 数据目录不存在             | 提示运行 `lifekit init`，停止执行            |
+| 数据目录不存在             | 提示运行 `lifekit init`，然后运行 `/lifekit.init` 完成基础数据建立，停止执行 |
 | daily 文件 frontmatter 缺失 | 跳过该文件，回顾中注明"N 天数据不完整"     |
 | 上周回顾不存在             | 趋势列标记 `—`，两周规则仅记录本周状态       |
 | 项目文件格式异常           | 跳过该项目，回顾中注明"项目数据需修复"       |

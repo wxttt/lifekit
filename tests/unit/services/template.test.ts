@@ -1,7 +1,6 @@
 import {
   replaceVariables,
   copyAgentCommands,
-  copyFoundationTemplates,
 } from '../../../src/services/template.js';
 import { join } from 'path';
 import { tmpdir } from 'os';
@@ -64,25 +63,6 @@ describe('template utilities', () => {
       expect(existsSync(join(targetDir, 'cmd2.md'))).toBe(true);
       expect(readFileSync(join(targetDir, 'cmd1.md'), 'utf-8')).toBe(
         'command 1 content',
-      );
-    });
-  });
-
-  describe('copyFoundationTemplates', () => {
-    it('should copy foundation template files to the target directory', async () => {
-      const sourceDir = join(tmpDir, 'source-foundation');
-      const targetDir = join(tmpDir, 'target-foundation');
-      mkdirSync(sourceDir, { recursive: true });
-
-      writeFileSync(join(sourceDir, 'vision.md'), 'vision template');
-      writeFileSync(join(sourceDir, 'mentors.md'), 'mentors template');
-
-      await copyFoundationTemplates(sourceDir, targetDir);
-
-      expect(existsSync(join(targetDir, 'vision.md'))).toBe(true);
-      expect(existsSync(join(targetDir, 'mentors.md'))).toBe(true);
-      expect(readFileSync(join(targetDir, 'vision.md'), 'utf-8')).toBe(
-        'vision template',
       );
     });
   });

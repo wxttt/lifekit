@@ -19,6 +19,7 @@ AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析�
 ## 前置条件
 
 - `lifekit init` 已完成
+- `/lifekit.init` 已完成（foundation 文件已建立）
 - 至少 4 周（28 天）的 daily 文件数据
 
 如果前置条件不满足，终止执行并说明原因（见步骤 2）。
@@ -198,7 +199,7 @@ AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析�
 
 #### 5d. 目标层级一致性检测
 
-1. 从 `foundation/goal-hierarchy.md` 提取当前季度聚焦和年度目标
+1. 从 `foundation/goals.md` 提取当前季度聚焦和年度目标
 2. 检查 daily 任务和项目是否与这些目标相关
 3. 如果近期任务与季度聚焦脱节，标记为偏差
 
@@ -365,7 +366,7 @@ AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析�
 | 愿景/反愿景 | `{data_dir}/foundation/vision.md` | 读 |
 | | `{data_dir}/foundation/anti-vision.md` | 读 |
 | 约束 | `{data_dir}/foundation/constraints.md` | 读（纠正时写） |
-| 目标层级 | `{data_dir}/foundation/goal-hierarchy.md` | 读（纠正时写） |
+| 目标层级 | `{data_dir}/foundation/goals.md` | 读（纠正时写） |
 | 导师栈 | `{data_dir}/foundation/mentors.md` | 读 |
 | 提醒记录 | `{data_dir}/reminders/pending.md` | 读写（记录拒绝） |
 | Daily（纠正时） | `{data_dir}/daily/{日期}.md` | 写（添加任务） |
@@ -421,7 +422,7 @@ module: constraints
 |---------|---------|
 | `config.yml` 不存在 | 提示运行 `lifekit init` |
 | daily 文件不足 28 天 | 展示当前数据量，说明最低要求 |
-| foundation 文件缺失 | 跳过偏差检测，提示用户补充基础数据 |
+| foundation 文件缺失 | 跳过偏差检测，提示用户运行 `/lifekit.init` 补充基础数据 |
 | reviews 目录为空 | 跳过回顾数据聚合，仅基于 daily 数据分析 |
 | projects 目录为空 | 跳过项目进度分析 |
 | 文件格式异常 | 记录异常文件路径，跳过该文件继续处理 |

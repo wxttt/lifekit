@@ -8,12 +8,10 @@ import {
 } from '../../src/services/scaffold.js';
 import {
   copyAgentCommands,
-  copyFoundationTemplates,
   copyConfigTemplate,
   copyRemindersTemplate,
   getTemplatesDir,
 } from '../../src/services/template.js';
-import { generatePushScript } from '../../src/services/webhook.js';
 import { ConfigSchema } from '../../src/models/config.js';
 
 describe('init integration flow', () => {
@@ -33,62 +31,35 @@ describe('init integration flow', () => {
     rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('full init flow creates all expected files and directories', async () => {
+  it('full init flow creates all expected files and directories (v2 zero-interaction)', async () => {
     const variables = {
       date: '2026-02-07',
       language: 'zh-CN',
       data_dir: dataDir,
-      anti_vision_content: '- 在毫无意义的工作中耗尽生命',
-      vision_identity: '成为独立创造者',
-      vision_work: '数字产品',
-      vision_health: '每日运动',
-      vision_relationships: '深度连接',
-      constraints_content: '- [x] 每日 7 小时睡眠',
-      goals_10y: '时间自由',
-      goals_1y: '建立品牌',
-      goals_quarter: '写作习惯',
-      mentors_content: '## Dan Koe\n- **影响领域**: 品牌\n- **关键思维模型**: 注意力\n- **来源**: YouTube',
     };
 
     // Step 1: Create data directories
     await createDataDirectories(dataDir);
 
-    // Step 2: Copy foundation templates
-    const foundationSrc = join(templatesDir, 'data', 'foundation');
-    const foundationDest = join(dataDir, 'foundation');
-    await copyFoundationTemplates(foundationSrc, foundationDest, variables);
-
-    // Step 3: Copy config template
+    // Step 2: Copy config template
     const configSrc = join(templatesDir, 'config.yml');
     const configDest = join(dataDir, 'config.yml');
     await copyConfigTemplate(configSrc, configDest, variables);
 
-    // Step 4: Copy reminders template
+    // Step 3: Copy reminders template
     const remindersSrc = join(templatesDir, 'data', 'reminders', 'pending.md');
     const remindersDest = join(dataDir, 'reminders', 'pending.md');
     await copyRemindersTemplate(remindersSrc, remindersDest, variables);
 
-    // Step 5: Generate push script
-    await generatePushScript(
-      { enabled: true, url: 'https://hooks.example.com/test', type: 'feishu' },
-      dataDir,
-      templatesDir,
-    );
-
-    // Step 6: Copy Agent commands
+    // Step 4: Copy Agent commands (7 including lifekit.init.md)
     const commandsSrc = join(templatesDir, 'commands');
     await copyAgentCommands(commandsSrc, commandsDir);
 
-    // Verify: foundation files (5)
-    const foundationFiles = ['anti-vision.md', 'vision.md', 'constraints.md', 'goals.md', 'mentors.md'];
-    for (const file of foundationFiles) {
-      expect(existsSync(join(foundationDest, file))).toBe(true);
-    }
-
-    // Verify: foundation content has substituted variables
-    const antiVision = readFileSync(join(foundationDest, 'anti-vision.md'), 'utf-8');
-    expect(antiVision).toContain('在毫无意义的工作中耗尽生命');
-    expect(antiVision).toContain('created: "2026-02-07"');
+    // Verify: foundation/ directory exists but is empty (Agent creates files)
+    const foundationDir = join(dataDir, 'foundation');
+    expect(existsSync(foundationDir)).toBe(true);
+    const foundationContents = readdirSync(foundationDir);
+    expect(foundationContents.length).toBe(0);
 
     // Verify: config.yml is valid
     expect(existsSync(configDest)).toBe(true);
@@ -101,16 +72,11 @@ describe('init integration flow', () => {
     // Verify: reminders/pending.md exists
     expect(existsSync(remindersDest)).toBe(true);
 
-    // Verify: push script exists and is executable
-    const scriptPath = join(dataDir, 'lifekit-push.sh');
-    expect(existsSync(scriptPath)).toBe(true);
-    const scriptContent = readFileSync(scriptPath, 'utf-8');
-    expect(scriptContent).toContain('https://hooks.example.com/test');
-
-    // Verify: Agent command files (6)
+    // Verify: Agent command files (7 including lifekit.init.md)
     const commandFiles = readdirSync(commandsDir).filter(f => f.endsWith('.md'));
-    expect(commandFiles.length).toBe(6);
+    expect(commandFiles.length).toBe(7);
     const expectedCommands = [
+      'lifekit.init.md',
       'lifekit.daily.md',
       'lifekit.review.md',
       'lifekit.capture.md',

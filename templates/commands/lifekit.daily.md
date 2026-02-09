@@ -28,19 +28,18 @@ handoffs:
 
 ## 第二步：初始化检查
 
-检查以下 foundation 文件是否全部存在：
+检查以下 foundation 文件是否存在（至少一个）：
 
 - `{data_dir}/foundation/vision.md`
 - `{data_dir}/foundation/anti-vision.md`
 - `{data_dir}/foundation/constraints.md`
-- `{data_dir}/foundation/goal-hierarchy.md`
-- `{data_dir}/foundation/mentors.md`
+- `{data_dir}/foundation/goals.md`
 
-如果任一文件缺失，**立即停止**并输出以下提示：
+如果 `foundation/` 目录不存在或其中无任何文件，**立即停止**并输出以下提示：
 
-> LifeKit 尚未初始化。请先运行 `lifekit init` 完成基础设定（愿景、约束、目标层级等），然后再使用每日管理功能。
+> LifeKit 基础数据尚未建立。请运行 `/lifekit.init` 完成三阶段心理挖掘，然后再使用每日管理功能。
 
-不要尝试手动创建 foundation 文件。初始化流程必须通过 CLI 完成。
+不要尝试手动创建 foundation 文件。基础数据必须通过 `/lifekit.init` 引导完成。
 
 ## 第三步：解析用户意图
 
@@ -105,7 +104,7 @@ handoffs:
 > 今天最重要的杠杆任务是什么？请列出 1-3 项。
 > 杠杆任务应当是：推动你向愿景靠近的、高影响力的、具体可执行的行动。
 
-读取 `{data_dir}/foundation/vision.md` 和 `{data_dir}/foundation/goal-hierarchy.md` 作为上下文参考，帮助用户聚焦到与长期目标对齐的任务。
+读取 `{data_dir}/foundation/vision.md` 和 `{data_dir}/foundation/goals.md` 作为上下文参考，帮助用户聚焦到与长期目标对齐的任务。
 
 ### 5.2 验证
 
@@ -276,14 +275,13 @@ handoffs:
 | 初始化检查 | `{data_dir}/foundation/vision.md` | 读 |
 | 初始化检查 | `{data_dir}/foundation/anti-vision.md` | 读 |
 | 初始化检查 | `{data_dir}/foundation/constraints.md` | 读 |
-| 初始化检查 | `{data_dir}/foundation/goal-hierarchy.md` | 读 |
-| 初始化检查 | `{data_dir}/foundation/mentors.md` | 读 |
+| 初始化检查 | `{data_dir}/foundation/goals.md` | 读 |
 | 任务管理 | `{data_dir}/daily/YYYY-MM-DD.md` | 读写 |
 | 质询上下文 | `{data_dir}/foundation/vision.md` | 读 |
 | 质询上下文 | `{data_dir}/foundation/anti-vision.md` | 读 |
 | 质询上下文 | `{data_dir}/foundation/constraints.md` | 读 |
-| 创建引导 | `{data_dir}/foundation/goal-hierarchy.md` | 读 |
-| 导师引用 | `{data_dir}/foundation/mentors.md` | 读 |
+| 创建引导 | `{data_dir}/foundation/goals.md` | 读 |
+| 导师引用 | `{data_dir}/foundation/mentors.md` | 读（可选） |
 
 ---
 

@@ -27,7 +27,6 @@ export {
   replaceVariables,
   getTemplatesDir,
   copyAgentCommands,
-  copyFoundationTemplates,
   copyConfigTemplate,
   copyRemindersTemplate,
 } from './services/template.js';

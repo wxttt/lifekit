@@ -34,22 +34,6 @@ export async function copyAgentCommands(
   }
 }
 
-export async function copyFoundationTemplates(
-  sourceDir: string,
-  targetDir: string,
-  variables?: Record<string, string>,
-): Promise<void> {
-  await ensureDir(targetDir);
-  const files = readdirSync(sourceDir).filter((f) => f.endsWith('.md'));
-  for (const file of files) {
-    let content = await readFile(join(sourceDir, file), 'utf-8');
-    if (variables) {
-      content = replaceVariables(content, variables);
-    }
-    await writeFile(join(targetDir, file), content, 'utf-8');
-  }
-}
-
 export async function copyConfigTemplate(
   sourceFile: string,
   destFile: string,

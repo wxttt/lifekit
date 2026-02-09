@@ -37,7 +37,7 @@ handoffs:
 从中提取 `data_dir` 字段，确定数据目录路径（如 `~/.lifekit`）。
 
 如果 `config.yml` 不存在或无法读取：
-- 输出错误提示：`未找到 config.yml，请先运行 lifekit init 初始化系统。`
+- 输出错误提示：`未找到 config.yml，请先运行 lifekit init 初始化系统，然后运行 /lifekit.init 完成基础数据建立。`
 - 终止执行。
 
 ### 第二步：检查基础数据
@@ -46,11 +46,10 @@ handoffs:
 - `anti-vision.md`
 - `vision.md`
 - `constraints.md`
-- `goal-hierarchy.md`
-- `mentors.md`
+- `goals.md`
 
 如果 `foundation/` 目录不存在或为空：
-- 输出提示：`基础数据未初始化，请先运行 lifekit init 完成引导流程。`
+- 输出提示：`基础数据未初始化，请先运行 /lifekit.init 完成心理挖掘引导流程。`
 - 终止执行。
 
 ### 第三步：获取当前时间
@@ -139,7 +138,7 @@ $ARGUMENTS
 | 场景                          | 处理方式                                      |
 |-------------------------------|-----------------------------------------------|
 | `config.yml` 不存在           | 提示运行 `lifekit init`，终止                 |
-| `foundation/` 为空或不存在    | 提示运行 `lifekit init`，终止                 |
+| `foundation/` 为空或不存在    | 提示运行 `/lifekit.init`，终止                |
 | `$ARGUMENTS` 为空             | 提示用户提供要记录的内容，终止                |
 | `daily/` 目录不存在           | 自动创建目录后继续                            |
 | 文件写入失败                  | 报告错误信息，终止                            |

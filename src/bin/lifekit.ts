@@ -22,15 +22,13 @@ program
 
 program
   .command('init', { isDefault: true })
-  .description('初始化 LifeKit 生命系统')
-  .option('--resume', '从上次中断处继续', false)
-  .option('--module <name>', '更新指定模块')
+  .description('初始化 LifeKit 生命系统环境（零交互），完成后运行 /lifekit.init 开始心理挖掘')
+  .option('--language <code>', '语言偏好（zh-CN, en, ja）')
   .option('--json', 'JSON 格式输出', false)
   .option('--data-dir <path>', '数据目录路径', '~/.lifekit')
   .action(async (opts) => {
     await initCommand({
-      resume: opts.resume,
-      module: opts.module,
+      language: opts.language,
       json: opts.json,
       dataDir: opts.dataDir,
     });

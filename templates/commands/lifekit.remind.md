@@ -21,7 +21,7 @@ handoffs:
 - `lifekit init` 已完成
 - `config.yml` 必须存在且可读
 
-如果前置条件不满足，终止执行并提示用户运行 `lifekit init`。
+如果前置条件不满足，终止执行并提示用户运行 `lifekit init` 初始化环境，然后运行 `/lifekit.init` 完成基础数据建立。
 
 ---
 

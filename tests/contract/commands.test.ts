@@ -10,6 +10,7 @@ describe('Agent Command Templates Contract', () => {
   const commandsDir = join(__dirname, '../../templates/commands');
 
   const expectedFiles = [
+    'lifekit.init.md',
     'lifekit.daily.md',
     'lifekit.review.md',
     'lifekit.capture.md',
@@ -18,7 +19,7 @@ describe('Agent Command Templates Contract', () => {
     'lifekit.config.md',
   ];
 
-  it('all 6 command template files exist', () => {
+  it('all 7 command template files exist', () => {
     const files = readdirSync(commandsDir);
     for (const file of expectedFiles) {
       expect(files).toContain(file);
