@@ -30,3 +30,9 @@ coverage/
 
 # Temporary
 *.tmp
+
+# LifeKit generated files (should only exist in user projects, not this dev repo)
+.claude/commands/life*.md
+.claude/commands/lifekit*.md
+config.yml
+data/
