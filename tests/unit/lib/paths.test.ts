@@ -65,9 +65,9 @@ describe('paths utilities', () => {
   });
 
   describe('getConfigPath', () => {
-    it('should return dataDir/config.yml', () => {
-      const result = getConfigPath('/data');
-      expect(result).toBe(join('/data', 'config.yml'));
+    it('should return cwd/config.yml (project root)', () => {
+      const result = getConfigPath();
+      expect(result).toBe(join(process.cwd(), 'config.yml'));
     });
   });
 });

@@ -32,6 +32,6 @@ export function getDailyPath(dataDir: string, date: string): string {
   return join(resolveDataDir(dataDir), 'daily', `${date}.md`);
 }
 
-export function getConfigPath(dataDir: string): string {
-  return join(resolveDataDir(dataDir), 'config.yml');
+export function getConfigPath(): string {
+  return join(process.cwd(), 'config.yml');
 }

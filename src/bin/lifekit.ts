@@ -16,16 +16,16 @@ const pkg = JSON.parse(
 const program = new Command();
 
 program
-  .name('lifekit')
+  .name('life')
   .description('LifeKit - 基于 Dan Koe 框架的生命系统环境配置工具')
   .version(pkg.version);
 
 program
   .command('init', { isDefault: true })
-  .description('初始化 LifeKit 生命系统环境（零交互），完成后运行 /lifekit.init 开始心理挖掘')
+  .description('初始化 LifeKit 生命系统环境（零交互），完成后运行 /life.init 开始心理挖掘')
   .option('--language <code>', '语言偏好（zh-CN, en, ja）')
   .option('--json', 'JSON 格式输出', false)
-  .option('--data-dir <path>', '数据目录路径', '~/.lifekit')
+  .option('--data-dir <path>', '数据目录路径（默认为当前目录）')
   .action(async (opts) => {
     await initCommand({
       language: opts.language,

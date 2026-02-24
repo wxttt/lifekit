@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const WebhookConfigSchema = z.object({
-  enabled: z.boolean().default(false),
+  enabled: z.boolean().default(true),
   url: z
     .string()
     .url()
@@ -33,7 +33,7 @@ export const AgentConfigSchema = z.object({
 
 export const ConfigSchema = z.object({
   language: z.string().default('en'),
-  data_dir: z.string().default('~/.lifekit'),
+  data_dir: z.string().default('.'),
   webhook: WebhookConfigSchema,
   reminder: ReminderConfigSchema,
   agent: AgentConfigSchema,

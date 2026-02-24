@@ -54,7 +54,6 @@ describe('ConfigSchema', () => {
   it('should apply correct default values', () => {
     const minimal = {
       webhook: {
-        enabled: false,
         type: 'feishu',
       },
       reminder: {
@@ -69,11 +68,32 @@ describe('ConfigSchema', () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.language).toBe('en');
-      expect(result.data.data_dir).toBe('~/.lifekit');
+      expect(result.data.data_dir).toBe('.');
+      expect(result.data.webhook.enabled).toBe(true);
       expect(result.data.agent.commands_dir).toBe('.claude/commands');
       expect(result.data.reminder.frequency.daily).toBe(true);
       expect(result.data.reminder.frequency.weekly).toBe(true);
       expect(result.data.reminder.frequency.monthly).toBe(true);
+    }
+  });
+
+  it('should default webhook enabled to true', () => {
+    const withoutEnabled = {
+      webhook: {
+        type: 'feishu',
+      },
+      reminder: {
+        quiet_hours: { start: '22:00', end: '08:00' },
+        frequency: {},
+      },
+      agent: {
+        platform: 'claude',
+      },
+    };
+    const result = ConfigSchema.safeParse(withoutEnabled);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.webhook.enabled).toBe(true);
     }
   });
 });

@@ -2,11 +2,11 @@
 description: "查看和管理提醒"
 handoffs:
   - label: "每日管理"
-    agent: "lifekit"
-    prompt: "/lifekit.daily"
+    agent: "life"
+    prompt: "/life.daily"
 ---
 
-# /lifekit.remind
+# /life.remind
 
 查看和管理提醒。检查待递送提醒（行动提醒 + 被动接受信息），生成新提醒
 （逾期任务、即将到期里程碑），展示心理韧性信息。
@@ -18,10 +18,10 @@ handoffs:
 
 ## 前置条件
 
-- `lifekit init` 已完成
+- `life init` 已完成
 - `config.yml` 必须存在且可读
 
-如果前置条件不满足，终止执行并提示用户运行 `lifekit init` 初始化环境，然后运行 `/lifekit.init` 完成基础数据建立。
+如果前置条件不满足，终止执行并提示用户运行 `life init` 初始化环境，然后运行 `/life.init` 完成基础数据建立。
 
 ---
 
@@ -150,8 +150,8 @@ last_checked: 2026-02-07T08:00:00Z
   - 每日：新习惯带来的不适是系统重组的信号...
   - 每周：本周没有可见进展是指数级增长的正常阶段...
 
-提示: Webhook 推送通过 lifekit-push.sh 独立处理，
-      如需配置请运行 /lifekit.config
+提示: Webhook 推送通过 life-push.sh 独立处理，
+      如需配置请运行 /life.config
 ```
 
 如果没有任何待处理提醒，展示：
@@ -223,10 +223,10 @@ last_checked: {当前时间戳}
 
 ## 注意事项
 
-- Webhook 推送不由此命令执行。Webhook 推送通过独立的 `lifekit-push.sh`
+- Webhook 推送不由此命令执行。Webhook 推送通过独立的 `life-push.sh`
   脚本完成（cron 调度），该脚本仅读取数据文件并发送 HTTP 请求，不依赖
-  Agent 环境。如用户询问 Webhook 配置，引导至 `/lifekit.config`。
+  Agent 环境。如用户询问 Webhook 配置，引导至 `/life.config`。
 - 被动接受信息旨在构建心理韧性，不要求用户采取行动。展示时使用温和的
   语气，避免命令式表达。
 - 行动提醒指向具体的待办事项，展示时应包含足够的上下文信息让用户理解
-  需要做什么，并可引导用户通过 `/lifekit.daily` 处理逾期任务。
+  需要做什么，并可引导用户通过 `/life.daily` 处理逾期任务。

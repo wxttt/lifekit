@@ -2,11 +2,11 @@
 description: "AI 驱动的进度总结与偏差检测"
 handoffs:
   - label: "回顾"
-    agent: "lifekit"
-    prompt: "/lifekit.review"
+    agent: "life"
+    prompt: "/life.review"
 ---
 
-# /lifekit.summary
+# /life.summary
 
 AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析所有活动数据，
 生成趋势报告、模式洞察，检测计划偏差并提出纠正建议。
@@ -18,8 +18,8 @@ AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析�
 
 ## 前置条件
 
-- `lifekit init` 已完成
-- `/lifekit.init` 已完成（foundation 文件已建立）
+- `life init` 已完成
+- `/life.init` 已完成（foundation 文件已建立）
 - 至少 4 周（28 天）的 daily 文件数据
 
 如果前置条件不满足，终止执行并说明原因（见步骤 2）。
@@ -53,7 +53,7 @@ AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析�
   覆盖范围: {最早日期} ~ {最新日期} ({M} 天)
   最低要求: 28 天 (4 周)
 
-建议: 继续使用 /lifekit.daily 积累每日数据。
+建议: 继续使用 /life.daily 积累每日数据。
       还需 {28 - M} 天数据即可使用此功能。
 ```
 
@@ -290,7 +290,7 @@ AI 驱动的进度总结与偏差检测。利用 Agent 自带模型能力分析�
 - [x] 已拒绝纠正建议：{建议摘要}（理由：{用户理由}，日期：{当前日期}）
 ```
 
-2. **警报抑制**：在后续的 `/lifekit.summary` 执行中，如果检测到相同
+2. **警报抑制**：在后续的 `/life.summary` 执行中，如果检测到相同
    类型的偏差，先检查是否存在近期（30 天内）的拒绝记录。如果存在：
    - 不再将该偏差列为"严重"级别，最多降为"轻微"
    - 在偏差输出中附注：`(用户已于 {日期} 评估并选择保留当前状态)`
@@ -420,9 +420,9 @@ module: constraints
 
 | 错误场景 | 处理方式 |
 |---------|---------|
-| `config.yml` 不存在 | 提示运行 `lifekit init` |
+| `config.yml` 不存在 | 提示运行 `life init` |
 | daily 文件不足 28 天 | 展示当前数据量，说明最低要求 |
-| foundation 文件缺失 | 跳过偏差检测，提示用户运行 `/lifekit.init` 补充基础数据 |
+| foundation 文件缺失 | 跳过偏差检测，提示用户运行 `/life.init` 补充基础数据 |
 | reviews 目录为空 | 跳过回顾数据聚合，仅基于 daily 数据分析 |
 | projects 目录为空 | 跳过项目进度分析 |
 | 文件格式异常 | 记录异常文件路径，跳过该文件继续处理 |
@@ -437,5 +437,5 @@ module: constraints
 - 此命令是 LifeKit 系统中计算量最大的操作，可能需要读取大量文件。
   保持进度反馈，让用户了解分析正在进行。
 - 输出语言应与 `config.yml` 中的 `language` 设置一致。
-- 如果用户希望深入某个领域的分析，引导至 `/lifekit.review` 进行
+- 如果用户希望深入某个领域的分析，引导至 `/life.review` 进行
   针对性的回顾。

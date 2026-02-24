@@ -2,11 +2,11 @@
 description: "快速灵感记录"
 handoffs:
   - label: "每日管理"
-    agent: "lifekit"
-    prompt: "/lifekit.daily"
+    agent: "life"
+    prompt: "/life.daily"
 ---
 
-# /lifekit.capture
+# /life.capture
 
 快速灵感记录。在碎片时间（通勤、散步、排队）追加日志，
 无需进入完整的 daily 交互流程。这是 LifeKit 中最简路径操作。
@@ -21,8 +21,8 @@ handoffs:
 
 调用示例：
 ```
-/lifekit.capture 突然想到可以用 webhook 做晨间问候
-/lifekit.capture 下次要研究 Rust 的异步模型
+/life.capture 突然想到可以用 webhook 做晨间问候
+/life.capture 下次要研究 Rust 的异步模型
 ```
 
 ---
@@ -37,7 +37,7 @@ handoffs:
 从中提取 `data_dir` 字段，确定数据目录路径（如 `~/.lifekit`）。
 
 如果 `config.yml` 不存在或无法读取：
-- 输出错误提示：`未找到 config.yml，请先运行 lifekit init 初始化系统，然后运行 /lifekit.init 完成基础数据建立。`
+- 输出错误提示：`未找到 config.yml，请先运行 life init 初始化系统，然后运行 /life.init 完成基础数据建立。`
 - 终止执行。
 
 ### 第二步：检查基础数据
@@ -49,7 +49,7 @@ handoffs:
 - `goals.md`
 
 如果 `foundation/` 目录不存在或为空：
-- 输出提示：`基础数据未初始化，请先运行 /lifekit.init 完成心理挖掘引导流程。`
+- 输出提示：`基础数据未初始化，请先运行 /life.init 完成心理挖掘引导流程。`
 - 终止执行。
 
 ### 第三步：获取当前时间
@@ -78,7 +78,7 @@ enthusiasm_minutes: 0
 
 ## 杠杆任务
 
-（尚未通过 /lifekit.daily 设定）
+（尚未通过 /life.daily 设定）
 
 ## 热情时间块
 
@@ -89,7 +89,7 @@ enthusiasm_minutes: 0
 ```
 
 其中 `YYYY-MM-DD` 替换为实际日期。
-注意：此基础结构仅为占位，用户后续可通过 `/lifekit.daily` 填充完整内容。
+注意：此基础结构仅为占位，用户后续可通过 `/life.daily` 填充完整内容。
 
 ### 第五步：追加灵感捕获条目
 
@@ -137,8 +137,8 @@ $ARGUMENTS
 
 | 场景                          | 处理方式                                      |
 |-------------------------------|-----------------------------------------------|
-| `config.yml` 不存在           | 提示运行 `lifekit init`，终止                 |
-| `foundation/` 为空或不存在    | 提示运行 `/lifekit.init`，终止                |
+| `config.yml` 不存在           | 提示运行 `life init`，终止                 |
+| `foundation/` 为空或不存在    | 提示运行 `/life.init`，终止                |
 | `$ARGUMENTS` 为空             | 提示用户提供要记录的内容，终止                |
 | `daily/` 目录不存在           | 自动创建目录后继续                            |
 | 文件写入失败                  | 报告错误信息，终止                            |

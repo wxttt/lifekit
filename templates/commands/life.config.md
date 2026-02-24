@@ -2,7 +2,7 @@
 description: "查看和修改 LifeKit 配置"
 ---
 
-# /lifekit.config
+# /life.config
 
 查看和修改 LifeKit 配置。管理语言偏好、数据目录路径、Webhook 设置、
 提醒频率和免打扰时段等。
@@ -14,19 +14,19 @@ description: "查看和修改 LifeKit 配置"
 
 ## 前置条件
 
-- `lifekit init` 已完成（`config.yml` 必须存在）
+- `life init` 已完成（`config.yml` 必须存在）
 
-如果 `config.yml` 不存在，终止执行并提示用户运行 `lifekit init`，然后运行 `/lifekit.init` 完成基础数据建立。
+如果 `config.yml` 不存在，终止执行并提示用户运行 `life init`，然后运行 `/life.init` 完成基础数据建立。
 
 ---
 
 ## 用户调用方式
 
 ```
-/lifekit.config                     → 查看所有配置
-/lifekit.config 查看                → 查看所有配置
-/lifekit.config 修改语言为 en       → 修改指定配置项
-/lifekit.config 启用 Webhook        → 修改指定配置项
+/life.config                     → 查看所有配置
+/life.config 查看                → 查看所有配置
+/life.config 修改语言为 en       → 修改指定配置项
+/life.config 启用 Webhook        → 修改指定配置项
 ```
 
 根据用户输入判断意图：
@@ -162,7 +162,7 @@ LifeKit 配置:
 
 | 错误场景 | 处理方式 |
 |---------|---------|
-| `config.yml` 不存在 | 提示运行 `lifekit init`，然后运行 `/lifekit.init` |
+| `config.yml` 不存在 | 提示运行 `life init`，然后运行 `/life.init` |
 | `config.yml` 格式损坏 | 展示原始内容，建议用户手动修复或重新初始化 |
 | 用户输入的值无效 | 说明验证规则，请求用户重新输入 |
 | 目标键不存在 | 列出所有可配置项供用户选择 |

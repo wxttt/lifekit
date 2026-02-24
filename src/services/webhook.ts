@@ -1,13 +1,13 @@
 import { readFile, writeFile, chmod } from 'fs/promises';
 import { ensureDir } from 'fs-extra';
-import { join, resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, dirname } from 'path';
 import { replaceVariables, getTemplatesDir } from './template.js';
 import type { WebhookConfig } from '../models/config.js';
 
 export async function generatePushScript(
   webhookConfig: WebhookConfig,
   dataDir: string,
+  configDir?: string,
   templatesDir?: string,
 ): Promise<void> {
   if (!webhookConfig.enabled) {
@@ -17,16 +17,15 @@ export async function generatePushScript(
   const srcFile = join(
     templatesDir ?? getTemplatesDir(),
     'scripts',
-    'lifekit-push.sh',
+    'life-push.sh',
   );
   const content = await readFile(srcFile, 'utf-8');
   const replaced = replaceVariables(content, {
-    webhook_url: webhookConfig.url ?? '',
-    webhook_type: webhookConfig.type,
     data_dir: dataDir,
+    config_dir: configDir ?? dataDir,
   });
 
-  const destFile = join(dataDir, 'lifekit-push.sh');
+  const destFile = join(dataDir, 'life-push.sh');
   await ensureDir(dirname(destFile));
   await writeFile(destFile, replaced, 'utf-8');
   await chmod(destFile, 0o755);

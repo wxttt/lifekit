@@ -1,7 +1,7 @@
 language: "{{language}}"
 data_dir: "{{data_dir}}"
 webhook:
-  enabled: false
+  enabled: true
   url: ""
   type: feishu
 reminder:

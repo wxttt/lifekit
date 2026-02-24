@@ -2,14 +2,14 @@
 description: "周期性回顾与校准（周/月/年）"
 handoffs:
   - label: "AI 总结"
-    agent: "lifekit"
-    prompt: "/lifekit.summary"
+    agent: "life"
+    prompt: "/life.summary"
   - label: "开始新一周"
-    agent: "lifekit"
-    prompt: "/lifekit.daily"
+    agent: "life"
+    prompt: "/life.daily"
 ---
 
-# /lifekit.review
+# /life.review
 
 ## 用户输入
 
@@ -29,7 +29,7 @@ $ARGUMENTS
 
 ## 前置条件
 
-1. 读取 `config.yml` 确认系统已初始化；不存在则告知用户运行 `lifekit init`，**停止执行**。如果 foundation 文件缺失，建议运行 `/lifekit.init` 完成基础数据建立
+1. 读取 `config.yml` 确认系统已初始化；不存在则告知用户运行 `life init`，**停止执行**。如果 foundation 文件缺失，建议运行 `/life.init` 完成基础数据建立
 2. 验证数据充分性：
    - **周回顾**: `daily/` 中至少 1 天数据
    - **月回顾**: `reviews/weekly/` 中至少 1 周回顾
@@ -325,7 +325,7 @@ generated: "YYYY-MM-DDTHH:mm:ssZ"    # 生成时间（ISO 8601）
 
 | 场景                       | 处理方式                                    |
 |----------------------------|---------------------------------------------|
-| 数据目录不存在             | 提示运行 `lifekit init`，然后运行 `/lifekit.init` 完成基础数据建立，停止执行 |
+| 数据目录不存在             | 提示运行 `life init`，然后运行 `/life.init` 完成基础数据建立，停止执行 |
 | daily 文件 frontmatter 缺失 | 跳过该文件，回顾中注明"N 天数据不完整"     |
 | 上周回顾不存在             | 趋势列标记 `—`，两周规则仅记录本周状态       |
 | 项目文件格式异常           | 跳过该项目，回顾中注明"项目数据需修复"       |
