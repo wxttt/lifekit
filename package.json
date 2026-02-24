@@ -1,10 +1,10 @@
 {
-  "name": "lifekit",
+  "name": "life",
   "version": "1.0.0",
   "description": "LifeKit - 基于 Dan Koe 框架的生命系统环境配置工具",
   "type": "module",
   "bin": {
-    "lifekit": "dist/bin/lifekit.js"
+    "life": "dist/bin/lifekit.js"
   },
   "files": [
     "dist",
@@ -17,7 +17,7 @@
     "dev": "tsx watch src/bin/lifekit.ts"
   },
   "keywords": [
-    "lifekit",
+    "life",
     "dan-koe",
     "life-management",
     "cli"

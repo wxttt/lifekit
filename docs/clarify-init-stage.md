@@ -52,7 +52,7 @@ Dan Koe 强调“不要将这种思考外包给 AI”。因此，在 /sov.init �
 
 * **提问 10（第一步杠杆）：** “如果现在的你就是那个未来的自己，本周你会做哪一件具有复利价值的事？”
 
-**AI 操作：**将回答整理入 foundation/version.md
+**AI 操作：**将回答整理入 foundation/vision.md
 
 ### ---
 

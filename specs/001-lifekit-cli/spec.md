@@ -7,22 +7,24 @@
 设计模式，构建一个名为 LifeKit 的环境配置工具。LifeKit CLI 仅负责
 初始化：创建数据目录、生成 AI Agent 指令文件（`.claude/commands/
 lifekit.*.md`）。初始化完成后，用户在当前目录启动 AI Agent（如
-Claude），通过 Agent 的 slash command（`/lifekit.daily`,
-`/lifekit.review` 等）完成所有日常事务。所有数据以 Markdown 文件
+Claude），通过 Agent 的 slash command（`/life.daily`,
+`/life.review` 等）完成所有日常事务。所有数据以 Markdown 文件
 持久化，AI 分析能力由 Agent 自带模型提供。
 
 ## 用户场景与测试 *(必填)*
 
 ### 用户故事 1 - 生命系统初始化 (优先级: P1)
 
-用户安装 LifeKit 后，运行初始化命令进入引导流程。系统依次引导
-用户定义以下五个核心模块：负面愿景（Anti-Vision，即自己绝对无法
-忍受的生活状态）、正面愿景（Vision，理想的未来图景）、硬性约束
-（Constraints，转型过程中不可牺牲的底线，如睡眠和健康）、目标
-层级（Goal Hierarchy，从10年方向到1年转型目标再到月度项目）、
-以及导师栈（Mentor Stack，3-5位值得研究其思维模型的榜样）。所有
-数据以人类可读的 Markdown 文件持久化到本地目录。完成后，用户获得
-一套完整的"主权系统"基础，后续所有命令均依赖此数据。
+用户安装 LifeKit 后，运行 `life init` 创建数据目录和 Agent
+指令文件。随后用户在 Agent 环境中运行 `/life.init` 进入三阶段
+沉浸式心理挖掘引导流程。第一阶段"黑暗之井"通过 8 个深度问题
+构建负面愿景（Anti-Vision）和轨迹模拟；第二阶段"身份蜕皮"通过
+3 个问题确立身份剥离和硬性约束；第三阶段"黎明曙光"通过 3 个问题
+建立正面愿景和第一步杠杆。共 14 个骨架问题。AI 作为苏格拉底式
+引导者逐一提问，可追加追问深化回答，但不代写内容。支持按阶段
+恢复：已完成阶段自动跳过。导师栈作为可选后续步骤，不在初始引导
+中。所有数据以 Markdown 文件持久化到本地目录。完成后，用户获得
+一套完整的"主权系统"基础。
 
 **优先级理由**: 初始化数据是整个系统运转的前提。负面愿景、正面
 愿景、约束条件和目标层级被所有下游命令（每日任务、回顾、提醒）
@@ -37,9 +39,10 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
    **当** 用户运行初始化命令，
    **则** 系统逐步引导用户完成各模块（负面愿景、正面愿景、
    约束、目标、导师）并在数据目录创建对应的 Markdown 文件。
-2. **假设** 初始化部分完成（如负面愿景已定义但正面愿景未设定），
-   **当** 用户再次运行初始化命令，
-   **则** 系统从第一个未完成的模块继续，不覆盖已有数据。
+2. **假设** 初始化部分完成（如第一阶段"黑暗之井"已完成但第二阶段未开始），
+   **当** 用户再次运行 `/life.init`，
+   **则** 系统检测已完成阶段（通过 foundation 文件存在性判断），
+   从第一个未完成的阶段继续，不覆盖已有数据。
 3. **假设** 用户已完成全部初始化，
    **当** 用户再次运行初始化命令，
    **则** 系统告知初始化已完成，并提供更新任意模块的选项。
@@ -68,7 +71,7 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
 
 **验收场景**:
 
-1. **假设** 用户已完成初始化，
+1. **假设** 用户已完成初始化及主线锻造（`/life.plan`），
    **当** 用户创建每日杠杆任务，
    **则** 系统按优先级顺序存储任务，并将第一项标记为活跃。
 2. **假设** 用户有3项杠杆任务且第一项未完成，
@@ -198,12 +201,12 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
   日期处理，不创建重复的每日条目。
 - 提醒递送失败（如终端关闭）怎么办？提醒数据持久化在
   `reminders/pending.md` 中，下次用户在 Agent 环境中调用
-  `/lifekit.remind` 时自动呈现未递送的提醒。
+  `/life.remind` 时自动呈现未递送的提醒。
 - Webhook 推送失败（如飞书/Telegram 不可达）怎么办？系统必须
   记录失败事件到 `reminders/pending.md`，在下次用户调用
-  `/lifekit.remind` 时告知推送未成功。
+  `/life.remind` 时告知推送未成功。
 - AI 服务不可用时请求进度总结怎么办？所有 AI 分析功能
-  （`/lifekit.summary`、偏差检测等）仅在 Agent 环境中运行，
+  （`/life.summary`、偏差检测等）仅在 Agent 环境中运行，
   不存在 AI 不可用的场景——Agent 自带模型能力即为 AI 能力。
   如果用户未在 Agent 环境中（例如直接查看数据文件），则不涉及
   AI 功能，用户自行阅读 Markdown 文件即可。
@@ -212,16 +215,24 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
 
 ### 功能需求
 
-- **FR-001**: 系统必须提供交互式引导流程，引导用户定义负面愿景、
-  正面愿景、硬性约束、目标层级和导师栈。初始化过程中必须询问
-  用户的语言偏好，用于后续所有 AI 生成内容和系统信息的输出语言。
+- **FR-001**: 系统必须通过 Agent slash command `/life.init` 提供
+  沉浸式心理挖掘引导流程（苏格拉底式对话），引导用户定义
+  负面愿景、硬性约束、正面愿景和目标层级。导师栈不包含在引导流程
+  中，作为可选的后续补充步骤。AI 作为引导者负责逼问、记录、分类，
+  但不代写用户内容。CLI `life init` 仅负责创建数据目录和模板
+  文件（包括 `life.init.md`），不包含交互式引导逻辑。初始化
+  过程中必须通过对话检测用户的语言偏好，用于后续所有 AI 生成
+  内容和系统信息的输出语言。
 - **FR-002**: 系统必须将所有用户数据以人类可读的 Markdown 文件
-  持久化到可配置的本地目录。init 命令执行后，系统必须在工作目录
-  对应的 commands 目录下生成用户所用 AI Agent 的指令文件（如
-  Claude 用户对应 `.claude/commands/` 目录），确保用户启动
-  Agent 时指令立即可用。参考 speckit 的设计模式。初版仅支持
+  持久化到可配置的本地目录（`data_dir`，默认为项目根目录 `.`，
+  即运行 `life init` 的目录）。`config.yml` 始终创建在项目根目录。
+  `data_dir` 在 `config.yml` 中存储为解析后的绝对路径，支持
+  通过 `--data-dir` 参数指定其他位置。init 命令执行后，系统必须
+  在工作目录对应的 commands 目录下生成用户所用 AI Agent 的指令
+  文件（如 Claude 用户对应 `.claude/commands/` 目录），确保用户
+  启动 Agent 时指令立即可用。参考 speckit 的设计模式。初版仅支持
   Claude（`.claude/commands/`），架构预留扩展接口以便后续支持
-  其他 Agent 平台。
+  其他 Agent 平台。所有命令文件使用 `life.*.md` 命名空间。
 - **FR-003**: 系统必须支持创建、列出、完成和归档每日杠杆任务，
   并强制顺序优先级排序。
 - **FR-004**: 系统必须执行"第一任务优先"规则：用户无法将低优先级
@@ -240,18 +251,33 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
   日期和完成状态。
 - **FR-010**: 系统必须支持年度回顾，总结愿景演变、项目成果，
   并引导目标重新评估。
-- **FR-011**: 系统必须提供可配置的提醒，涵盖逾期任务、即将到来
-  的截止日期和定期心理韧性信息。在 Agent 环境中，用户通过
-  `/lifekit.remind` 查看和管理提醒。系统必须支持 Webhook 配置，
-  以便将提醒推送到外部移动端应用（如飞书或 Telegram）。Webhook
-  仅用于单向推送提醒，不在外部聊天工具中进行交互。Webhook 推送
-  通过系统定时任务（cron 等）调度触发。`lifekit init` 时生成独立
-  的推送脚本（如 `lifekit-push.sh`），该脚本仅读取数据文件并
-  发送 HTTP 请求，不依赖 Agent 环境。系统不需要后台守护进程。
-- **FR-012**: 系统必须递送与用户当前阶段（日、周、月、年）匹配
-  的上下文相关被动接受信息。
+- **FR-011**: 系统必须提供可配置的提醒，涵盖逾期任务和即将到来
+  的截止日期。在 Agent 环境中，用户通过 `/life.remind` 查看和
+  管理提醒。系统必须支持 Webhook 配置，将脉动提醒（Pulse
+  Reminders）推送到外部移动端应用（如飞书或 Telegram）。Webhook
+  默认启用（`webhook.enabled: true`）。`/life.init` 三阶段心理
+  挖掘完成后，强制要求用户填写 webhook 类型和 URL，写入
+  config.yml。随后 Agent 生成完整 cron 条目，检查安全性，引导
+  用户在对话中执行 crontab 命令完成定时任务配置。Webhook
+  推送内容由脉动提醒问题组成（详见 FR-012）。Webhook 仅用于
+  单向推送，不在外部聊天工具中进行交互。Webhook 推送通过系统
+  定时任务（cron 等）调度触发。`life init` 时生成独立的推送脚本
+  （如 `life-push.sh`），该脚本仅读取数据文件并发送 HTTP 请求，
+  不依赖 Agent 环境。系统不需要后台守护进程。
+- **FR-012**: 系统 Webhook 推送的脉动提醒问题旨在打断用户的
+  "自动驾驶模式"，引发即时反思。推送脚本通过检查
+  `foundation/insight.md` 是否存在判断 Day 1 或 Day 2+：
+  **Day 1**（insight.md 不存在）：09:00 `/life.daily` 提醒 +
+  6 个固定时间反思问题（11:00 容忍度觉察、13:30 行为审计、
+  15:15 方向检查、17:00 优先级面对、19:30 身份保护识别、
+  21:00 活力检测）+ 3 个随机时间问题（11:00/14:00/16:00，
+  身份释放、安全交换、最小版本）+ 22:00 `/life.insight` 提醒。
+  **Day 2+**（insight.md 存在）：09:00 `/life.daily` 提醒 +
+  3 个随机时间问题 + 22:00 `/life.insight` 提醒。
+  cron 条目始终保留全部，脚本运行时自行判断是否发送（Day 2+
+  固定时间条目静默退出）。问题内容硬编码在推送脚本中。
 - **FR-013**: 系统必须支持进度总结功能。用户通过 Agent slash
-  command（`/lifekit.summary`）触发，Agent 读取所有活动数据
+  command（`/life.summary`）触发，Agent 读取所有活动数据
   （daily/、reviews/、projects/、foundation/ 文件），利用自带
   模型能力聚合分析并生成趋势报告、模式洞察和个性化建议。无需
   配置 API Key 或调用外部 SDK。Agent 指令文件中必须包含数据
@@ -272,18 +298,37 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
   追加在同一 Markdown 文件中（如 `## 历史版本 - 2026-03-15`），
   当前版本始终保持在文件顶部。
 - **FR-018**: 系统架构分为两层：(1) CLI 层——仅负责环境初始化
-  （`lifekit init`），创建数据目录结构并在 `.claude/commands/`
-  下生成 Agent 指令文件（`lifekit.daily.md`、`lifekit.review.md`、
-  `lifekit.capture.md`、`lifekit.summary.md`、`lifekit.remind.md`、
-  `lifekit.config.md` 等）；(2) Agent 指令层——用户在 AI Agent
-  环境中通过 slash command（`/lifekit.daily`、`/lifekit.review` 等）
-  完成所有日常事务。不存在用户在 Agent 外部直接运行
-  `lifekit daily`、`lifekit summary` 等命令的场景。
+  （`life init`），创建数据目录结构并在 `.claude/commands/`
+  下生成 Agent 指令文件（`life.init.md`、`life.daily.md`、
+  `life.review.md`、`life.capture.md`、`life.summary.md`、
+  `life.remind.md`、`life.config.md`、`life.insight.md`、
+  `life.plan.md`，共 9 个），CLI 不包含交互式
+  引导逻辑；(2) Agent 指令层——用户在 AI Agent 环境中通过 slash
+  command 完成所有事务，包括初始化引导（`/life.init`，心理
+  挖掘）和日常操作（`/life.daily`、`/life.review` 等）。
 - **FR-019**: 系统必须支持语言偏好配置。语言可在初始化时设定，
   也可通过用户输入语言自动检测，并支持后续通过配置命令修改。
   所有 Agent 生成的 AI 分析内容（进度总结洞察、偏差报告）和
   系统信息（被动接受提示、提醒文案）必须遵循用户设定的语言偏好
   输出。Agent 指令文件中必须包含语言偏好的读取和遵循指示。
+- **FR-020**: 系统必须提供晚间洞察命令（`/life.insight`）。用户
+  在完成 `/life.init` 后当天晚间执行，回答 4 个深度反思问题：
+  (1) 关于"被困住"的核心真相，(2) 内在敌人的命名，(3) anti-vision
+  压缩句（一句话捕捉"拒绝成为什么"），(4) vision MVP 压缩句
+  （一句话捕捉"正在构建什么"）。回答记录到 foundation 文件。
+  前置条件：foundation/anti-vision.md 存在（即 `/life.init`
+  至少完成第一阶段）。不满足时提示先运行 `/life.init`。
+  完成后解锁 `/life.plan` 命令。从第二天起，`/life.insight`
+  作为每日晚间反思工具持续使用。
+- **FR-021**: 系统必须提供主线锻造命令（`/life.plan`）。用户
+  完成 `/life.insight` 后执行，通过三步对齐法建立执行计划：
+  (1) 主线唤醒——设定 1 年透镜（"12 个月后哪个具体事实证明
+  我已打破循环"），强调证据导向而非结果导向；(2) 月度副本锻造——
+  定义 30 天交付物和需习得的技能；(3) 规则压力测试——AI 读取
+  用户 constraints 对月度计划进行合规性审查，冲突时要求调整。
+  前置条件：foundation/insight.md 存在（即 `/life.insight`
+  已完成至少一次）。不满足时提示先运行 `/life.insight`。
+  完成后解锁 `/life.daily` 命令。
 
 ### 关键实体
 
@@ -319,6 +364,41 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
 
 ### Session 2026-02-07
 
+- Q: FR-002 init 后是否需要生成 Agent 指令文件？
+- Q: FR-011 提醒是否需要支持外部移动端推送？
+- Q: FR-006 是否需要快速记录灵感的简易命令？
+- Q: FR-002 初版支持哪些 Agent 平台？
+- Q: FR-017 更新愿景/目标时历史数据如何保留？
+- Q: AI 服务不可用时系统如何降级？
+- Q: AI 生成内容和被动接受信息使用什么语言？
+- Q: Webhook 提醒的触发机制是什么？
+- Q: AI 能力的实现方式？
+- Q: LifeKit 的整体架构模式？
+
+### Session 2026-02-09
+
+- Q: 命令命名从 `lifekit.*` 改为 `life.*` 是否包括 CLI 工具本身？ → A: 是。全面重命名：CLI 二进制命令从 `lifekit` 改为 `life`，所有 Agent 模板从 `lifekit.*.md` 改为 `life.*.md`，npm 包名同步更新。
+- Q: `/life.init` 应保持 3 阶段恢复结构还是改为单一连续流程（14 个新问题）？ → A: 保持 3 阶段恢复结构。14 个问题映射到 3 个阶段：第一阶段 Q1-8（Anti-Vision/轨迹模拟），第二阶段 Q9-11（身份/约束），第三阶段 Q12-14（愿景）。基于 foundation 文件存在性的阶段恢复逻辑不变。
+- Q: `/life.insight`（晚间洞察）和 `/life.plan`（主线锻造）是否纳入本次迭代？ → A: 两个都纳入。新增 `/life.insight`（4 个晚间问题，提炼 anti-vision/vision 压缩句）和 `/life.plan`（1 年透镜、月度 Boss Fight、规则压力测试）。Agent 命令总数从 7 增至 9。
+- Q: 脉动提醒问题（固定时间 + 随机时间的反思问题）应如何融入现有提醒架构？ → A: 替换。脉动问题替换现有被动接受信息，成为唯一的 Webhook 推送内容。6 个固定时间点问题 + 3 个随机时间问题 + 1 个晚间提醒构成全天推送内容。
+- Q: 命令渐进式解锁（init → insight → plan → daily）如何实现？ → A: 文件存在性检查。每个命令模板的前置条件检查对应的 foundation/数据文件是否存在，不存在则提示先运行前置命令。复用现有的文件存在性检测模式，不需要额外状态管理。
+
+### Session 2026-02-09 (v4)
+
+- Q: `data_dir` 默认值应该是什么？`config.yml` 应该存放在哪里？ → A: `config.yml` 始终创建在项目根目录（运行 `life init` 的目录）。`data_dir` 默认为 `.`（项目根目录），所有数据文件（foundation/、daily/、projects/ 等）在同一目录下创建。不再默认 `~/.lifekit`。理由：支持多用户/多项目在同一台电脑不同目录独立运行，互不冲突。`config.yml` 中 `data_dir` 存储为解析后的绝对路径。
+- Q: Webhook 设置和 cron 调度如何在 `/life.init` 中实现？ → A: `/life.init` 三阶段心理挖掘完成后，强制收集 webhook 类型（feishu/telegram）和 URL，写入 config.yml 并设置 `webhook.enabled: true`。随后 Agent 根据规则生成完整的 cron 条目，执行安全性检查，然后引导用户在对话中执行 crontab 命令完成定时任务配置。不自动写入 crontab（跨平台/权限风险），也不仅靠文档（用户易忽略）。
+- Q: 推送脚本如何判断 Day 1 和 Day 2+ 以切换脉动提醒内容？ → A: 检查 `foundation/insight.md` 是否存在。不存在 = Day 1（发送全套：6 固定 + 3 随机 + 早晚提醒），存在 = Day 2+（精简：09:00 `/life.daily` + 3 随机 + 22:00 `/life.insight`）。与渐进式解锁逻辑一致，无需额外状态文件。
+- Q: Day 2+ 后 cron 条目如何管理？ → A: cron 条目始终保留全部（Day 1 全套），脚本运行时自行通过 `insight.md` 存在性判断该时间点是否需要发送，Day 2+ 固定时间条目静默退出。注意：22:00 `/life.insight` 提醒每天都发送，不限 Day 1。
+- Q: `webhook.enabled` 初始值由谁设定？ → A: CLI `life init` 生成的 config.yml 模板中 `webhook.enabled` 直接为 `true`。`/life.init` 三阶段完成后只需补填 webhook type 和 URL。不存在 enabled=true 但 URL 为空的中间状态（`/life.init` 强制收集）。
+
+### Session 2026-02-08
+
+- Q: 初始化引导流程（三阶段心理挖掘）应作为 CLI 命令还是 Agent slash command 实现？ → A: Agent slash command `/life.init`。CLI `life init` 仅负责创建目录结构和复制模板文件（包括 `life.init.md` 命令模板），不再包含交互式引导逻辑。沉浸式对话、AI 反馈、苏格拉底式引导在 Agent 环境中原生实现。
+- Q: 导师栈（Mentor Stack）是否包含在三阶段引导流程中？ → A: 否。导师栈从 `/life.init` 引导流程中移除，作为单独的可选步骤，用户可后续通过其他命令添加。三阶段聚焦于心理挖掘核心：Anti-Vision → Constraints → Vision + Goals。
+- Q: `/life.init` 是否支持跨会话恢复？ → A: 支持按阶段恢复。已完成的阶段（通过对应 foundation 文件是否存在检测）跳过，从第一个未完成阶段开始。每个阶段内需一次完成，不支持阶段内中断恢复。
+- Q: 命令模板中的引导问题应如何定义？ → A: 设计文档的 10 个问题作为必问骨架写入命令模板，AI 可在每个问题后追加 0-1 个追问以深化回答。保证引导质量下限的同时允许个性化追问。
+- Q: 设计文档中的氛围塑造元素（引导语、反馈、警告）如何写入命令模板？ → A: 阶段引导语、30分钟承诺警告、跳过警告作为必选内容逐字写入模板；逐答反馈和阶段总结由 AI 根据用户回答上下文即兴生成，模板仅提供风格指引（简洁有力、不过度赞美、苏格拉底式）。
+
 - Q: FR-002 init 后是否需要生成 Agent 指令文件？ → A: 是。init 完成后必须在工作目录对应的 commands 目录下生成 AI Agent 指令文件（如 Claude 对应 `.claude/commands/`），参考 speckit 设计模式。
 - Q: FR-011 提醒是否需要支持外部移动端推送？ → A: 是。必须支持 Webhook 配置推送到飞书或 Telegram，仅单向推送提醒，不在外部工具做交互。
 - Q: FR-006 是否需要快速记录灵感的简易命令？ → A: 是。必须支持 capture 命令，允许用户在碎片时间快速追加日志，无需进入复杂交互流程。
@@ -330,22 +410,22 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
   LifeKit CLI 不提供任何需要 AI 的独立命令。
 - Q: AI 生成内容和被动接受信息使用什么语言？ → A: 初始化时询问用户语言偏好，或根据用户输入语言自动检测，同时支持后续配置修改。
 - Q: Webhook 提醒的触发机制是什么？ → A: 用户通过 cron/系统
-  定时任务调度触发。`lifekit init` 生成独立推送脚本（仅读取
+  定时任务调度触发。`life init` 生成独立推送脚本（仅读取
   数据文件并发送 HTTP 请求），不依赖 Agent 环境。不需要后台
   守护进程。
 - Q: AI 能力的实现方式？ → A: 使用 Agent 自带模型能力而非外部 SDK。LifeKit 本身运行在 Agent 环境中，AI 分析功能（进度总结、偏差检测、纠正建议）通过 Agent 指令文件实现，由 Agent 模型直接执行。无需配置 API Key，无需 @anthropic-ai/sdk 依赖。
 - Q: LifeKit 的整体架构模式？ → A: LifeKit CLI 是一个纯粹的环境
-  配置工具，仅负责初始化（`lifekit init`）：创建数据目录结构、
-  生成 `.claude/commands/lifekit.*.md` 指令文件。初始化完成后，
-  用户在当前目录启动 AI Agent，通过 slash command（`/lifekit.daily`、
-  `/lifekit.review` 等）完成所有日常事务。不存在在 Agent 外部
+  配置工具，仅负责初始化（`life init`）：创建数据目录结构、
+  生成 `.claude/commands/life.*.md` 指令文件。初始化完成后，
+  用户在当前目录启动 AI Agent，通过 slash command（`/life.daily`、
+  `/life.review` 等）完成所有日常事务。不存在在 Agent 外部
   使用 `lifekit summary`、`lifekit daily` 等命令的场景。这与
   speckit CLI 的设计模式完全一致：CLI 初始化 → Agent slash command
   操作。
 
 ## 假设
 
-- 用户在终端环境中运行 `lifekit init` 完成环境初始化，随后在
+- 用户在终端环境中运行 `life init` 完成环境初始化，随后在
   同一目录启动 AI Agent（如 Claude）使用 slash command 完成
   所有日常事务。用户熟悉命令行工具和 AI Agent 交互。
 - Markdown 文件存储在用户本地机器上；系统不提供云同步（用户可使用
@@ -356,7 +436,7 @@ Claude），通过 Agent 的 slash command（`/lifekit.daily`,
   日常交互（每日任务、回顾、总结、提醒、捕获、配置）均通过
   Agent slash command 完成。
 - 提醒通过两种渠道递送：(1) Agent 内置——用户在 Agent 环境中
-  调用 `/lifekit.remind` 时查看；(2) Webhook 外推——通过 cron
+  调用 `/life.remind` 时查看；(2) Webhook 外推——通过 cron
   调度独立推送脚本，将提醒推送到飞书或 Telegram 等移动端应用。
   Webhook 仅用于单向推送，不支持在外部工具中进行对话交互。
   Webhook 推送由系统定时任务（cron 等）调度触发，不需要后台

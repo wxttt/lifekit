@@ -1,22 +1,31 @@
-# Agent 命令契约：/lifekit.init
+# Agent 命令契约：/life.init (v3)
 
-**命令**: `/lifekit.init`
+**命令**: `/life.init`
 **类型**: Agent slash command（三阶段心理挖掘引导）
 **关联 FR**: FR-001, FR-017, FR-019
-**关联设计**: docs/clarify-init-stage.md
+**关联设计**: docs/clarify-experience.md, docs/clarify-init-stage.md
 
 ## 概述
 
-`/lifekit.init` 是 LifeKit 的核心入门仪式。AI 作为苏格拉底式引导者，
+`/life.init` 是 LifeKit 的核心入门仪式。AI 作为苏格拉底式引导者，
 通过三阶段沉浸式心理挖掘对话，帮助用户建立转型的"重力引擎"。
+
+**v3 变更**: 14 个骨架问题（v2 为 10 个），来自 `docs/clarify-experience.md`。
+问题映射：第一阶段 Q1-Q8，第二阶段 Q9-Q11，第三阶段 Q12-Q14。
 
 **设计哲学**: AI 是"审讯者"，而非"创作者"。负责逼问、记录、分类，
 但绝不代写用户内容。
 
 ## 前置条件
 
-- `config.yml` 存在（即 `lifekit init` CLI 已运行）
+- `config.yml` 存在（即 `life init` CLI 已运行）
 - `{data_dir}` 目录存在
+
+## 时间检查
+
+在开场前检查当前时间。如果用户不在早上 9:00 前调用：
+> "这个过程最好在清醒的早晨开始。如果你现在精力充沛，我们可以继续；
+> 否则建议明天早上再来。你准备好了吗？"
 
 ## 三阶段结构
 
@@ -36,15 +45,48 @@
 
 **骨架问题**（必问，AI 可在每题后追加 0-1 个追问）：
 
-1. **容忍度检查**："什么是你已经学会忍受的、那种隐隐约约的、挥之不去的
-   '平庸感'？不是剧烈的痛苦，而是你习惯了的那些枯燥。"
-2. **行为真相**："过去一年你抱怨最多的是什么？如果有人观察你的行为
-   （而不是听你的承诺），他会得出'你其实想要什么'的结论？"
-3. **轨迹模拟**："如果接下来的 5 年，你的生活绝对没有任何改变，描述
-   一下你 5 年后的一个普通的周二：你的身体感觉如何？醒来第一个念头
-   是什么？谁在你身边？"
-4. **终局成本**："如果你就这样'安全'地活到死，你从未允许自己去感受、
-   尝试或成为的东西是什么？这份安全感最终耗费了你什么？"
+1. **容忍度检查 (Q1)**: "What is the dull and persistent dissatisfaction
+   you've learned to live with? Not the deep suffering but what you've
+   learned to tolerate."
+   （什么是你已经学会忍受的、那种隐隐约约的、挥之不去的不满足感？
+   不是剧烈的痛苦，而是你习惯了的枯燥。）
+
+2. **重复抱怨 (Q2)**: "What do you complain about repeatedly but
+   never actually change? Write down the three complaints you've
+   voiced most often in the past year."
+   （你重复抱怨却从未真正改变的是什么？写下过去一年你说得最多的
+   三个抱怨。）
+
+3. **行为真相 (Q3)**: "For each complaint: What would someone who
+   watched your behavior (not your words) conclude that you actually want?"
+   （对于每个抱怨：如果有人观察你的行为而非你的话语，他们会得出
+   你实际上想要什么的结论？）
+
+4. **不可承受之真 (Q4)**: "What truth about your current life would
+   be unbearable to admit to someone you deeply respect?"
+   （你当前生活中有什么真相是你无法向你深切尊敬的人承认的？）
+
+5. **五年轨迹模拟 (Q5)**: "If absolutely nothing changes for the
+   next five years, describe an average Tuesday. Where do you wake up?
+   What does your body feel like? What's the first thing you think about?
+   Who's around you? What do you do between 9am and 6pm? How do you
+   feel at 10pm?"
+   （如果接下来五年绝对没有任何改变，描述一个普通的周二。）
+
+6. **十年轨迹模拟 (Q6)**: "Now do it but for ten years. What have
+   you missed? What opportunities closed? Who gave up on you? What
+   do people say about you when you're not in the room?"
+   （现在把时间线延长到十年。你错过了什么？什么机会关闭了？）
+
+7. **终局成本 (Q7)**: "You're at the end of your life. You lived
+   the safe version. You never broke the pattern. What was the cost?
+   What did you never let yourself feel, try, or become?"
+   （你到了生命的尽头。你过了安全的版本。你从未打破模式。代价是什么？）
+
+8. **轨迹镜像 (Q8)**: "Who in your life is already living the future
+   you just described? Someone five, ten, twenty years ahead on the
+   same trajectory? What do you feel when you think about becoming them?"
+   （你生活中谁已经在过你刚才描述的那个未来？）
 
 **阶段完成**: 收集回答原文，提取关键词，写入 `foundation/anti-vision.md`。
 AI 生成阶段总结（风格：简洁有力，不过度赞美）。
@@ -57,14 +99,26 @@ AI 生成阶段总结（风格：简洁有力，不过度赞美）。
 
 **骨架问题**：
 
-5. **身份剥离**："为了彻底改变，你必须放弃哪个旧的身份标签？放弃它
-   会让你在社交上付出什么代价？"
-6. **保护机制**："你目前的拖延或平庸实际上是在保护你免受什么伤害？
-   是怕被审判，还是怕失败？保护它的代价是什么？"
-7. **硬性边界**："在这场人生游戏里，为了达成愿景，你绝对不准备牺牲
-   的东西是什么？这些就是你的规则。"
+9. **身份剥离 (Q9)**: "What identity would you have to give up to
+   actually change? ('I am the type of person who...') What would
+   it cost you socially to no longer be that person?"
+   （为了彻底改变，你必须放弃哪个身份标签？放弃它会让你在社交上
+   付出什么代价？）
 
-**阶段完成**: 写入 `foundation/constraints.md`。
+10. **最尴尬的原因 (Q10)**: "What is the most embarrassing reason
+    you haven't changed? The one that makes you sound weak, scared,
+    or lazy rather than reasonable?"
+    （你没有改变的最尴尬的原因是什么？那个让你听起来软弱、害怕或
+    懒惰而非合理的原因？）
+
+11. **保护机制 (Q11)**: "If your current behavior is a form of
+    self-protection, what exactly are you protecting? And what is
+    that protection costing you?"
+    （如果你目前的行为是一种自我保护，你到底在保护什么？这种保护
+    花费了你什么代价？）
+
+**阶段完成**: 写入 `foundation/constraints.md`。AI 引导用户从回答中
+提炼出"不可牺牲的底线"（硬性约束列表）。
 
 ### 第三阶段：黎明曙光 (The Minimum Viable Vision) — Vision + Goals
 
@@ -74,15 +128,69 @@ AI 生成阶段总结（风格：简洁有力，不过度赞美）。
 
 **骨架问题**：
 
-8. **三秒钟魔法**："如果你能打个响指，生活在 3 年后的理想状态，描述
-   那里的一个普通周二。具体到早晨 9 点到下午 6 点你在做什么？"
-9. **新身份宣言**："为了让那种生活感觉起来自然而非强迫，你必须相信
-   自己是个什么样的人？请写下这份宣言：'我是那种...的人'。"
-10. **第一步杠杆**："如果现在的你就是那个未来的自己，本周你会做哪
-    一件具有复利价值的事？"
+12. **三秒钟魔法 (Q12)**: "Forget practicality for a minute. If you
+    could snap your fingers and be living a different life in three years,
+    not what's realistic, what you actually want? What does an average
+    Tuesday look like? Same level of detail as question 5."
+    （忘掉实际。如果你能打个响指，三年后过着不同的生活——不是什么
+    现实的，而是你真正想要的——一个普通周二是什么样的？）
 
-**阶段完成**: Q8-Q9 写入 `foundation/vision.md`，Q10 写入
+13. **新身份宣言 (Q13)**: "What would you have to believe about yourself
+    for that life to feel natural rather than forced? Write the identity
+    statement: 'I am the type of person who...'"
+    （为了让那种生活感觉自然而非强迫，你必须相信自己是什么样的人？
+    写下身份宣言。）
+
+14. **第一步杠杆 (Q14)**: "What is one thing you would do this week
+    if you were already that person?"
+    （如果你已经是那个人，本周你会做什么？）
+
+**阶段完成**: Q12-Q13 写入 `foundation/vision.md`，Q14 写入
 `foundation/goals.md`。
+
+## Webhook 设置与脉动提醒配置（v4 新增）
+
+三阶段心理挖掘全部完成后，进入 Webhook 设置：
+
+### 步骤 1：收集 Webhook 配置
+
+向用户提问：
+> 为了在全天通过脉动提醒陪伴你，我需要配置 Webhook 推送。
+
+1. 询问 Webhook 类型：飞书（feishu）还是 Telegram？
+2. 询问 Webhook URL（提供对应平台的获取指引）
+3. 使用 Edit 工具更新 `config.yml` 中的 `webhook.type` 和 `webhook.url`
+
+### 步骤 2：生成 Cron 条目
+
+读取 `config.yml` 中 `data_dir`（绝对路径），生成 11 条 cron 条目：
+
+```
+0  9 * * * {data_dir}/life-push.sh
+0 11 * * * {data_dir}/life-push.sh
+30 13 * * * {data_dir}/life-push.sh
+15 15 * * * {data_dir}/life-push.sh
+0 17 * * * {data_dir}/life-push.sh
+30 19 * * * {data_dir}/life-push.sh
+0 21 * * * {data_dir}/life-push.sh
+0 22 * * * {data_dir}/life-push.sh
+0 11 * * * {data_dir}/life-push.sh --random
+0 14 * * * {data_dir}/life-push.sh --random
+0 16 * * * {data_dir}/life-push.sh --random
+```
+
+### 步骤 3：安全性检查与引导执行
+
+1. 向用户逐条展示 cron 条目，解释每条的作用和触发时间
+2. 确认用户理解后，引导用户执行 crontab 配置命令
+3. 验证 cron 设置是否成功
+
+## 完成后 handoff
+
+Webhook 配置和 cron 设置完成后，提示用户：
+> 心理挖掘完成。你的主权系统基础已建立。
+> 今天会通过 Webhook 脉动提醒陪伴你度过第一天。
+> 今晚运行 `/life.insight` 完成第一天的闭环。
 
 ## 阶段恢复逻辑
 
@@ -108,6 +216,7 @@ AI 生成阶段总结（风格：简洁有力，不过度赞美）。
 - **追问规则**: 每个骨架问题后最多追加 1 个追问以深化回答
 - **禁止**: AI 不得代写用户内容，不得给出具体的人生建议
 - **鼓励**: 引导用户深入挖掘，面对不适
+- **语言**: 模板同时保留英文原文和中文翻译，AI 根据 language 设置选择
 
 ## Foundation 文件格式
 
@@ -121,16 +230,28 @@ module: anti-vision
 
 # 负面愿景
 
-## 容忍度检查
+## 容忍度检查 (Q1)
 {用户原文}
 
-## 行为真相
+## 重复抱怨 (Q2)
 {用户原文}
 
-## 轨迹模拟
+## 行为真相 (Q3)
 {用户原文}
 
-## 终局成本
+## 不可承受之真 (Q4)
+{用户原文}
+
+## 五年轨迹模拟 (Q5)
+{用户原文}
+
+## 十年轨迹模拟 (Q6)
+{用户原文}
+
+## 终局成本 (Q7)
+{用户原文}
+
+## 轨迹镜像 (Q8)
 {用户原文}
 
 ## 关键词
@@ -147,11 +268,16 @@ module: constraints
 
 # 硬性约束
 
-## 必须放弃的旧身份
+## 必须放弃的旧身份 (Q9)
+{用户原文}
+社交代价：{用户原文}
+
+## 最尴尬的原因 (Q10)
 {用户原文}
 
-## 保护机制觉察
-{用户原文}
+## 保护机制觉察 (Q11)
+在保护什么：{用户原文}
+保护的代价：{用户原文}
 
 ## 不可牺牲的底线
 - [x] {用户列出的硬性约束 1}
@@ -169,14 +295,14 @@ module: vision
 
 # 正面愿景
 
-## 理想周二
-{用户原文 - Q8 回答}
+## 理想周二 (Q12)
+{用户原文}
 
-## 身份宣言
-我是那种 {用户原文 - Q9 回答} 的人。
+## 身份宣言 (Q13)
+我是那种 {用户原文} 的人。
 ```
 
-### goals.md (原 goal-hierarchy.md)
+### goals.md
 ```markdown
 ---
 created: YYYY-MM-DD
@@ -186,14 +312,14 @@ module: goal-hierarchy
 
 # 目标层级
 
-## 第一步杠杆
-{用户原文 - Q10 回答}
+## 第一步杠杆 (Q14)
+{用户原文}
 
-## 1 年转型目标
-（后续通过 /lifekit.review 年度回顾时填写）
+## 1 年透镜 (1-Year Lens)
+（后续通过 /life.plan 填写）
 
 ## 10 年方向
-（后续通过 /lifekit.review 年度回顾时填写）
+（后续通过 /life.review 年度回顾时填写）
 ```
 
 ## 数据文件路径表
@@ -209,9 +335,3 @@ module: goal-hierarchy
 | 第二阶段输出 | `{data_dir}/foundation/constraints.md` | 写 |
 | 第三阶段输出 | `{data_dir}/foundation/vision.md` | 写 |
 | 第三阶段输出 | `{data_dir}/foundation/goals.md` | 写 |
-
-## 完成后 handoff
-
-引导完成后，提示用户：
-> 心理挖掘完成。你的主权系统基础已建立。
-> 运行 `/lifekit.daily` 开始你的第一天。

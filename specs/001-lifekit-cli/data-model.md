@@ -1,7 +1,7 @@
-# 数据模型：LifeKit CLI
+# 数据模型：LifeKit CLI (v4)
 
 **功能分支**: `001-lifekit-cli`
-**日期**: 2026-02-07
+**日期**: 2026-02-09 (v4 更新)
 **关联计划**: [plan.md](./plan.md)
 
 ## 概述
@@ -10,54 +10,62 @@ LifeKit 所有数据以 Markdown 文件持久化。每个实体对应一个或�
 Markdown 文件，使用 YAML frontmatter 存储结构化元数据，Markdown
 body 存储人类可读内容。
 
-**数据操作分工**：
-- **CLI 层**（`lifekit init`）：创建数据目录和初始模板文件，通过
-  zod 验证 config.yml。CLI 层仅写入，不解析已有 Markdown。
-- **Agent 指令层**（slash commands）：通过 Agent 的文件工具（Read/
-  Write/Edit）读写所有 Markdown 文件。Agent 直接理解 Markdown
-  结构，无需 AST 解析库。
-- **推送脚本**（`lifekit-push.sh`）：用 grep/sed 从 config.yml
-  和 pending.md 读取简单数据。
+**数据操作分工（v4）**：
+- **CLI 层**（`life init`）：在项目根目录创建 config.yml、
+  创建数据目录结构（默认项目根目录）、9 个 Agent 指令文件。
+  CLI 不创建 foundation 内容文件。
+- **Agent `/life.init`**：通过三阶段心理挖掘对话创建
+  foundation 文件（anti-vision.md, constraints.md, vision.md, goals.md）。
+  v4 新增：三阶段后强制收集 webhook 配置并引导 cron 设置。
+- **Agent `/life.insight`**（新增）：晚间洞察对话，创建/更新
+  foundation/insight.md。
+- **Agent `/life.plan`**（新增）：主线锻造对话，更新 goals.md，
+  创建月度项目文件。
+- **Agent 指令层**（其他 slash commands）：通过 Agent 的文件工具
+  读写所有 Markdown 文件。
+- **推送脚本**（`life-push.sh`）：基于时间点发送脉动提醒问题。
 
 ## 目录布局
 
 ```text
-~/.lifekit/                          # 默认数据目录（可配置）
-├── config.yml                       # 用户配置（语言、webhook、路径）
-├── foundation/                      # 一次性初始化数据
-│   ├── anti-vision.md               # 负面愿景
-│   ├── vision.md                    # 正面愿景
-│   ├── constraints.md               # 硬性约束
-│   ├── goal-hierarchy.md            # 目标层级
-│   └── mentors.md                   # 导师栈
+~/projects/my-life/                  # 项目根目录（运行 life init 的目录）
+├── config.yml                       # 用户配置（语言、webhook、data_dir 绝对路径）
+├── .claude/commands/                # Agent 指令文件（9 个 life.*.md）
+├── foundation/                      # 心理挖掘和计划数据
+│   ├── anti-vision.md               # 负面愿景（/life.init 第一阶段）
+│   ├── constraints.md               # 硬性约束（/life.init 第二阶段）
+│   ├── vision.md                    # 正面愿景（/life.init 第三阶段）
+│   ├── goals.md                     # 目标层级（/life.init + /life.plan）
+│   ├── insight.md                   # 晚间洞察（/life.insight）
+│   └── mentors.md                   # 导师栈（可选）
 ├── daily/                           # 每日数据（按日期组织）
-│   ├── 2026-02-07.md                # 当日杠杆任务 + 热情块 + 日志
-│   ├── 2026-02-08.md
+│   ├── 2026-02-07.md
 │   └── ...
 ├── projects/                        # 月度项目
 │   ├── 2026-02-write-article.md
 │   └── ...
 ├── reviews/                         # 回顾记录
 │   ├── weekly/
-│   │   ├── 2026-W06.md
-│   │   └── ...
 │   ├── monthly/
-│   │   ├── 2026-02.md
-│   │   └── ...
 │   └── yearly/
-│       └── 2026.md
-└── reminders/                       # 提醒状态
-    ├── pending.md                   # 排队的未递送提醒
-    └── push-log.md                  # Webhook 推送日志
+├── reminders/                       # 提醒状态
+│   ├── pending.md                   # 排队的未递送提醒
+│   └── push-log.md                  # Webhook 推送日志
+└── life-push.sh                     # 脉动提醒推送脚本（v4: 含 Day 1/Day 2+ 逻辑）
 ```
+
+**v4 变更**: 默认 `data_dir` 为项目根目录（`.`），不再使用 `~/.lifekit`。
+`config.yml` 中 `data_dir` 存储为解析后的绝对路径。
+支持 `--data-dir` 参数指定其他位置（数据目录与项目根分离时，
+config.yml 仍在项目根，data_dir 指向外部路径）。
 
 ## 实体定义
 
 ### 1. 负面愿景 (Anti-Vision)
 
 **文件**: `foundation/anti-vision.md`
-**创建者**: `lifekit init`（引导流程）
-**读写者**: Agent（`/lifekit.daily` 引用、`/lifekit.summary` 偏差检测）
+**创建者**: Agent（`/life.init` 第一阶段"黑暗之井"）
+**读写者**: Agent（`/life.daily` 引用、`/life.summary` 偏差检测）
 
 ```markdown
 ---
@@ -68,18 +76,35 @@ module: anti-vision
 
 # 负面愿景
 
-我绝对无法忍受的生活状态：
+## 容忍度检查 (Q1)
+那种隐隐约约的平庸感...
 
-- 在毫无意义的工作中耗尽生命
-- 失去对自身健康的掌控
-- 被消费主义支配而无法创造
+## 重复抱怨 (Q2)
+过去一年抱怨最多的三件事...
 
-## 历史版本 - 2026-03-15
+## 行为真相 (Q3)
+观察者会得出的结论...
 
-[被替换的旧内容保留在此...]
+## 不可承受之真 (Q4)
+无法向所尊敬的人承认的事实...
+
+## 五年轨迹模拟 (Q5)
+5年后的一个普通周二...
+
+## 十年轨迹模拟 (Q6)
+10年后错过了什么...
+
+## 终局成本 (Q7)
+安全地活到死的代价...
+
+## 轨迹镜像 (Q8)
+谁已经在过那样的未来...
+
+## 关键词
+- {AI 提取的关键词列表}
 ```
 
-**Zod Schema**（init 时验证 frontmatter）:
+**Zod Schema**:
 ```typescript
 const AntiVisionSchema = z.object({
   created: z.string().date(),
@@ -88,57 +113,13 @@ const AntiVisionSchema = z.object({
 });
 ```
 
-**状态**: 无状态机。内容为声明列表，仅支持追加/替换（带历史保留）。
-
 ---
 
-### 2. 正面愿景 (Vision)
-
-**文件**: `foundation/vision.md`
-**创建者**: `lifekit init`
-**读写者**: Agent（偏差检测基线，FR-014）
-
-```markdown
----
-created: 2026-02-07
-updated: 2026-02-07
-module: vision
----
-
-# 正面愿景
-
-## 身份
-成为一名独立创造者...
-
-## 工作
-通过数字产品为他人创造价值...
-
-## 健康
-保持每日运动、充足睡眠...
-
-## 关系
-深度连接，而非广泛社交...
-```
-
-**Zod Schema**:
-```typescript
-const VisionSchema = z.object({
-  created: z.string().date(),
-  updated: z.string().date(),
-  module: z.literal('vision'),
-});
-```
-
-**偏差检测基线**: Agent 从 Vision 中提取关键词和维度，与每日任务
-模式进行对比（FR-014）。
-
----
-
-### 3. 硬性约束 (Constraints)
+### 2. 硬性约束 (Constraints)
 
 **文件**: `foundation/constraints.md`
-**创建者**: `lifekit init`
-**读写者**: Agent（`/lifekit.daily` 引用、`/lifekit.summary` 偏差检测）
+**创建者**: Agent（`/life.init` 第二阶段"身份蜕皮"）
+**读写者**: Agent（`/life.daily` 引用、`/life.plan` 合规审查）
 
 ```markdown
 ---
@@ -149,9 +130,20 @@ module: constraints
 
 # 硬性约束
 
-- [x] 每日至少 7 小时睡眠
-- [x] 每周至少 2 天家庭时间
-- [ ] 每日 30 分钟运动（暂停）
+## 必须放弃的旧身份 (Q9)
+{用户原文}
+社交代价：{用户原文}
+
+## 最尴尬的原因 (Q10)
+{用户原文}
+
+## 保护机制觉察 (Q11)
+在保护什么：{用户原文}
+保护的代价：{用户原文}
+
+## 不可牺牲的底线
+- [x] {用户列出的硬性约束 1}
+- [x] {用户列出的硬性约束 2}
 ```
 
 **Zod Schema**:
@@ -163,15 +155,46 @@ const ConstraintSchema = z.object({
 });
 ```
 
-**状态**: 通过 GFM 复选框表达活跃（`[x]`）/ 暂停（`[ ]`）。
+---
+
+### 3. 正面愿景 (Vision)
+
+**文件**: `foundation/vision.md`
+**创建者**: Agent（`/life.init` 第三阶段"黎明曙光"）
+**读写者**: Agent（偏差检测基线，FR-014）
+
+```markdown
+---
+created: 2026-02-07
+updated: 2026-02-07
+module: vision
+---
+
+# 正面愿景
+
+## 理想周二 (Q12)
+{用户原文 — 打个响指后 3 年的普通周二}
+
+## 身份宣言 (Q13)
+我是那种 {用户原文} 的人。
+```
+
+**Zod Schema**:
+```typescript
+const VisionSchema = z.object({
+  created: z.string().date(),
+  updated: z.string().date(),
+  module: z.literal('vision'),
+});
+```
 
 ---
 
 ### 4. 目标层级 (Goal Hierarchy)
 
-**文件**: `foundation/goal-hierarchy.md`
-**创建者**: `lifekit init`
-**读写者**: Agent（`/lifekit.review` 年度评估）
+**文件**: `foundation/goals.md`
+**创建者**: Agent（`/life.init` 第三阶段 + `/life.plan` 更新）
+**读写者**: Agent（`/life.review` 年度评估、`/life.plan` 月度更新）
 
 ```markdown
 ---
@@ -182,56 +205,89 @@ module: goal-hierarchy
 
 # 目标层级
 
-## 10 年方向
-成为独立数字创造者，实现时间和地点自由
+## 第一步杠杆 (Q14)
+{用户原文 — 本周作为未来自己会做的一件事}
 
-## 1 年转型目标
-- 建立个人品牌
-- 发布第一个数字产品
-- 达到月收入 $5000
+## 1 年透镜 (1-Year Lens)
+{由 /life.plan 写入 — 证据导向目标}
+
+## 当前月度副本 (Monthly Boss Fight)
+{由 /life.plan 写入 — 30 天交付物}
+
+### 需习得技能 (Loot / Skills)
+- {技能 1}
+- {技能 2}
+
+## 10 年方向
+（后续通过 /life.review 年度回顾时填写）
 
 ## 当前季度聚焦
-Q1 2026: 建立写作习惯，每周发布一篇文章
+→ 参见 /life.daily 当前活跃任务
 
 ## 当前月度项目
 → 参见 projects/ 目录
 ```
 
+**解锁判断**: `## 1 年透镜` 段落存在且非空 → `/life.plan` 已完成 → `/life.daily` 解锁。
+
 ---
 
-### 5. 导师栈 (Mentors)
+### 5. 晚间洞察 (Insight) — v3 新增
 
-**文件**: `foundation/mentors.md`
-**创建者**: `lifekit init`
-**读写者**: Agent（引用导师思维模型）
+**文件**: `foundation/insight.md`
+**创建者**: Agent（`/life.insight`）
+**读写者**: Agent（`/life.plan` 读取压缩句、`/life.daily` 引用压缩句）
 
 ```markdown
 ---
 created: 2026-02-07
 updated: 2026-02-07
-module: mentors
+module: insight
 ---
 
-# 导师栈
+# 晚间洞察
 
-## Dan Koe
-- **影响领域**: 个人品牌、注意力管理
-- **关键思维模型**: 注意力即货币、负面愿景驱动
-- **来源**: YouTube, The Art of Focus
+## 被困住的核心真相
+After today, what feels most true about why I've been stuck...
 
-## Naval Ravikant
-- **影响领域**: 财务自由、杠杆
-- **关键思维模型**: 特定知识、判断力杠杆
-- **来源**: Almanack of Naval Ravikant
+## 内在敌人
+The internal pattern that has been running the show...
+
+## Anti-Vision 压缩句
+I refuse to let my life become... (一句话)
+
+## Vision MVP 压缩句
+I am building toward... (一句话)
 ```
 
+**Zod Schema**:
+```typescript
+const InsightSchema = z.object({
+  created: z.string().date(),
+  updated: z.string().date(),
+  module: z.literal('insight'),
+});
+```
+
+**持续更新**: 每次 `/life.insight` 运行，旧内容移至 `## 历史版本 - YYYY-MM-DD`
+段落，新内容覆盖当前段落。压缩句是整个系统的"锚点"——
+`/life.daily` 每天展示这两句话作为 Win Condition 和 Stakes。
+
+**解锁作用**: `insight.md` 存在 → `/life.plan` 解锁。
+
 ---
 
-### 6. 杠杆任务 (Lever Task)
+### 6. 导师栈 (Mentors) — 可选
 
-**文件**: `daily/YYYY-MM-DD.md`（嵌入在每日文件中）
-**创建者**: Agent（`/lifekit.daily`）
-**读写者**: Agent（`/lifekit.daily`、`/lifekit.review`）
+**文件**: `foundation/mentors.md`
+**v3 说明**: 不变。导师栈不在引导流程中，作为可选后续步骤。
+
+---
+
+### 7. 杠杆任务 (Lever Task)
+
+嵌入在 `daily/YYYY-MM-DD.md` 中。格式不变。
+v3 变更：daily 文件开头增加上下文引用段落。
 
 ```markdown
 ---
@@ -243,6 +299,11 @@ enthusiasm_minutes: 90
 
 # 2026-02-07
 
+## 今日锚点
+- **Win Condition**: {从 insight.md Vision MVP 压缩句读取}
+- **The Stakes**: {从 insight.md Anti-Vision 压缩句读取}
+- **The Rules**: {从 constraints.md 不可牺牲底线读取}
+
 ## 杠杆任务
 
 - [x] 1. 完成 LifeKit CLI 数据模型设计
@@ -253,317 +314,143 @@ enthusiasm_minutes: 90
 
 - **主题**: Rust 所有权系统研究
 - **时长**: 90 分钟
-- **关联项目**: 无
 
 ## 日志
 
 ### 自省：我今天什么时候感觉最充满活力？
-上午写代码的时候，完全进入心流状态...
-
-### 灵感捕获 14:32
-公交车上突然想到可以用 Markdown 的 frontmatter 做状态机...
-```
-
-**Zod Schema**（Agent 指令文件中引用的验证规则）:
-```typescript
-const DailyFrontmatterSchema = z.object({
-  date: z.string().date(),
-  lever_count: z.number().int().min(1).max(3),
-  completed: z.number().int().min(0),
-  enthusiasm_minutes: z.number().int().min(0).default(0),
-});
-```
-
-**状态转换**:
-```
-todo → active → done → archived
-          ↑
-第一任务优先规则：只有排名更高的任务完成后，
-下一个才能从 todo 转为 active
-```
-
-**核心规则（FR-004）**: 任务通过 Markdown 有序列表 + GFM 复选框
-表达。列表顺序即优先级。`- [x]` 表示完成，`- [ ]` 表示待办。
-Agent 在执行 `/lifekit.daily` 时强制此规则。
-
----
-
-### 7. 热情时间块 (Enthusiasm Block)
-
-嵌入在 `daily/YYYY-MM-DD.md` 的 `## 热情时间块` 段落中。
-无独立文件。
-
-**属性**: 主题（字符串）、时长（分钟）、日期（从文件名推导）、
-关联项目（可选字符串）。
-
----
-
-### 8. 日志条目 (Journal Entry)
-
-嵌入在 `daily/YYYY-MM-DD.md` 的 `## 日志` 段落中。
-两种来源：
-- **自省回答**: `### 自省：{提示文本}` + 回答内容
-- **灵感捕获**: `### 灵感捕获 {HH:mm}` + 捕获内容（由
-  `/lifekit.capture` 追加，FR-006）
-
----
-
-### 9. 月度项目 (Monthly Project)
-
-**文件**: `projects/YYYY-MM-{slug}.md`
-**创建者**: Agent（`/lifekit.review` 月度回顾时）
-**读写者**: Agent
-
-```markdown
----
-title: 撰写技术博客系列
-start_date: 2026-02-01
-end_date: 2026-02-28
-status: active
----
-
-# 撰写技术博客系列
-
-通过4篇系列文章分享 LifeKit 的设计思路
-
-## 里程碑
-
-- [x] 确定文章主题和大纲 (截止: 2026-02-07)
-- [ ] 完成第一篇草稿 (截止: 2026-02-14)
-- [ ] 完成第二篇草稿 (截止: 2026-02-21)
-- [ ] 全部发布 (截止: 2026-02-28)
-
-## 成果
-
-（项目完成后填写）
-```
-
-**Zod Schema**:
-```typescript
-const ProjectFrontmatterSchema = z.object({
-  title: z.string().min(1),
-  start_date: z.string().date(),
-  end_date: z.string().date(),
-  status: z.enum(['planning', 'active', 'completed', 'abandoned']),
-});
-```
-
-**状态转换**:
-```
-planning → active → completed
-                  → abandoned
-```
-
-**里程碑进度**: Agent 遍历 `## 里程碑` 下的 GFM 复选框计算
-完成百分比。截止日期从列表项文本中提取。
-
----
-
-### 10. 回顾 (Review)
-
-**文件**: `reviews/{type}/YYYY-{period}.md`
-**创建者**: Agent（`/lifekit.review`）
-**读写者**: Agent
-
-周回顾示例：
-```markdown
----
-type: weekly
-period: 2026-W06
-start_date: 2026-02-03
-end_date: 2026-02-09
-generated: 2026-02-09T18:00:00Z
----
-
-# 周回顾 2026-W06
-
-## 指标快照
-
-| 指标 | 本周 | 上周 | 趋势 |
-|------|------|------|------|
-| 杠杆任务完成率 | 85% | 70% | ↑ |
-| 热情时间（分钟） | 450 | 300 | ↑ |
-| 日志条目数 | 12 | 8 | ↑ |
-
-## 两周规则标记
-
-- ⚠️ "阅读习惯" 类别：连续 2 周零进展
-
-## 用户备注
-
-（用户手动添加的回顾感想）
-```
-
-**Zod Schema**:
-```typescript
-const ReviewFrontmatterSchema = z.object({
-  type: z.enum(['weekly', 'monthly', 'yearly']),
-  period: z.string(),
-  start_date: z.string().date(),
-  end_date: z.string().date(),
-  generated: z.string().datetime(),
-});
+...
 ```
 
 ---
 
-### 11. 提醒 (Reminder)
+### 8-12: 热情时间块、日志条目、月度项目、回顾、提醒
 
-**文件**: `reminders/pending.md`
-**创建者**: Agent（`/lifekit.remind`）
-**读写者**: Agent + 推送脚本（`lifekit-push.sh`）
-
-```markdown
----
-last_checked: 2026-02-07T08:00:00Z
----
-
-# 待递送提醒
-
-## 行动提醒
-
-- [ ] 杠杆任务逾期：完成 LifeKit 数据模型设计 (2026-02-06)
-- [ ] 月度项目里程碑临近：完成第一篇草稿 (截止: 2026-02-14, 剩余 7 天)
-
-## 被动接受
-
-- [ ] 每日：新习惯带来的不适是系统重组的信号，而非失败的证明。
-- [ ] 每周：本周没有可见进展是指数级增长的正常阶段。
-```
-
-**Webhook 推送**: `lifekit-push.sh` 脚本读取 `pending.md` 中
-未勾选的提醒条目，通过 curl POST 到配置的 Webhook URL。推送
-成功后将对应条目标记为 `[x]`，失败则记录到 `push-log.md`。
+格式不变。所有命令引用从 `lifekit.*` 更名为 `life.*`。
 
 ---
 
-### 12. 用户配置
+### 13. 用户配置
 
-**文件**: `config.yml`（不使用 Markdown，纯 YAML）
-**创建者**: `lifekit init`
-**读写者**: Agent（`/lifekit.config`）、推送脚本
+**文件**: `config.yml`
+**创建者**: `life init`（原 `lifekit init`）
+**读写者**: Agent（`/life.config`）、推送脚本
 
-```yaml
-language: zh-CN
-data_dir: ~/.lifekit
-webhook:
-  enabled: false
-  url: ""
-  type: feishu  # feishu | telegram
-reminder:
-  quiet_hours:
-    start: "22:00"
-    end: "08:00"
-  frequency:
-    daily: true
-    weekly: true
-    monthly: true
-agent:
-  platform: claude
-  commands_dir: .claude/commands
-```
-
-**Zod Schema**:
-```typescript
-const ConfigSchema = z.object({
-  language: z.string().default('en'),
-  data_dir: z.string().default('~/.lifekit'),
-  webhook: z.object({
-    enabled: z.boolean().default(false),
-    url: z.string().url().optional().or(z.literal('')),
-    type: z.enum(['feishu', 'telegram']).default('feishu'),
-  }),
-  reminder: z.object({
-    quiet_hours: z.object({
-      start: z.string(),
-      end: z.string(),
-    }),
-    frequency: z.object({
-      daily: z.boolean().default(true),
-      weekly: z.boolean().default(true),
-      monthly: z.boolean().default(true),
-    }),
-  }),
-  agent: z.object({
-    platform: z.enum(['claude']),
-    commands_dir: z.string().default('.claude/commands'),
-  }),
-});
-```
+格式不变，v4 变更：`webhook.enabled` 默认 `true`（v3 为 `false`）。
+`data_dir` 存储为绝对路径（v3 存储用户输入的原始路径）。
 
 ---
 
 ## 实体关系
 
 ```text
-Vision ──────────┐
-                 │
-Anti-Vision ─────┤
-                 ├──→ Agent 偏差检测 (/lifekit.summary, FR-014)
-Constraints ─────┤         ↑
-                 │         │
-Goal Hierarchy ──┘    比较实际模式
-                           ↑
-                    ┌──────┘
-                    │
-Daily File ─────────┤
-  ├─ Lever Tasks    │
-  ├─ Enthusiasm     ├──→ Review（周/月/年聚合，/lifekit.review）
-  └─ Journal        │
-                    │
-Monthly Project ────┘
-                    │
-                    ↓
+                     /life.init (14 questions, 3 stages)
+                           │
+                     ┌─────┼──────┐
+                     ↓     ↓      ↓
+              Anti-Vision  Constraints  Vision + Goals
+                     │     │      │
+                     └──┬──┘      │
+                        │         │
+                        ↓         ↓
+              /life.insight (4 evening questions)
+                        │
+                        ↓
+                   Insight.md ──────────┐
+                        │               │
+                        ↓               │
+              /life.plan (3-step alignment)
+                        │               │
+                   Goals.md (1-Year Lens + Boss Fight)
+                        │               │
+                        ↓               ↓
+              /life.daily ←── 读取压缩句作为锚点
+                   │
+              Daily File
+              ├─ Lever Tasks
+              ├─ Enthusiasm
+              └─ Journal
+                   │
+                   ↓
+              /life.review（周/月/年聚合）
+                   │
+                   ↓
               Reminder（基于回顾结果和截止日期生成）
-                    │
-                    ↓
-              lifekit-push.sh（cron 调度 Webhook 推送）
+                   │
+                   ↓
+              life-push.sh（cron 调度脉动提醒推送）
 ```
 
-**关键关系**:
+**关键关系（v3 新增/变更）**:
 
-1. **Daily → Review**: Agent 聚合 7 天 daily 文件数据（FR-007）
-2. **Daily + Vision → 偏差检测**: Agent 比较任务模式与愿景关键词（FR-014）
-3. **Review → Reminder**: 两周规则标记触发行动提醒（FR-008, FR-011）
-4. **Project → Reminder**: 里程碑截止日期触发项目提醒（FR-009）
-5. **Foundation → Daily**: 初始化数据为 Agent 提供上下文
+1. **Insight → Daily**: 压缩句作为每日锚点（Win Condition + Stakes）
+2. **Insight → Plan**: insight.md 存在才能运行 /life.plan
+3. **Plan → Goals**: /life.plan 写入 1 年透镜和月度副本
+4. **Plan → Daily**: goals.md 含 1 年透镜段落才能运行 /life.daily
+5. **Constraints → Plan**: /life.plan 读取约束进行合规性审查
 
 ## 数据操作模式
 
-### CLI init 写入流程
+### CLI init 写入流程 (v4)
 
 ```
-用户引导输入
-  → zod.safeParse(input) → 验证输入
-  → 生成 YAML frontmatter + Markdown body
-  → fs-extra.writeFile() → 创建 foundation/*.md
-  → yaml.stringify(config) → 创建 config.yml
-  → fs-extra.copy(templates) → 复制 Agent 指令文件
+life init [--data-dir .] [--language zh-CN]
+  → createDataDirectories(dataDir) → 创建目录结构（默认项目根目录）
+  → copyConfigTemplate(src, dest, { language, data_dir: 绝对路径 }) → config.yml（项目根目录）
+  → copyAgentCommands(src, dest) → 9 个 Agent 指令文件 (life.*.md)
+  → copyRemindersTemplate(src, dest, vars) → reminders/pending.md
+  → copyWebhookScript(src, dest, vars) → life-push.sh（数据目录）
+  → 完成（不创建 foundation 文件）
 ```
 
-### Agent 读写流程
+### Agent /life.init 写入流程 (v4 更新)
 
 ```
-/lifekit.daily → Agent Read tool → 读取 daily/YYYY-MM-DD.md
-  → Agent 理解 Markdown 结构（frontmatter, 列表, 复选框）
-  → Agent 与用户交互（创建任务、标记完成等）
-  → Agent Edit/Write tool → 更新文件
+/life.init → Agent 读取 config.yml
+  → 检测 foundation 文件存在性（阶段恢复）
+  → 第一阶段：Q1-Q8 (8 题) → Agent Write → foundation/anti-vision.md
+  → 第二阶段：Q9-Q11 (3 题) → Agent Write → foundation/constraints.md
+  → 第三阶段：Q12-Q14 (3 题) → Agent Write → foundation/vision.md + goals.md
+  → v4 新增：Webhook 设置 → 收集 type + URL → Agent Edit → config.yml
+  → v4 新增：生成 cron 条目 → 安全性检查 → 引导用户执行 crontab
+  → 提示：晚间运行 /life.insight
 ```
 
-### 推送脚本读取流程
+### Agent /life.insight 写入流程 (v3 新增)
 
 ```
-lifekit-push.sh (cron 调度)
-  → grep 从 config.yml 读取 webhook.url 和 webhook.type
-  → grep 从 pending.md 读取未勾选的提醒条目
+/life.insight → Agent 读取 config.yml
+  → 检查前置：foundation/anti-vision.md 存在
+  → 4 个问题（对话式）
+  → Agent Write → foundation/insight.md（覆盖，旧内容进历史版本）
+  → 第一天：提示运行 /life.plan
+  → 第二天起：记录完成
+```
+
+### Agent /life.plan 写入流程 (v3 新增)
+
+```
+/life.plan → Agent 读取 config.yml
+  → 检查前置：foundation/insight.md 存在
+  → 第一步：读取 vision.md + insight.md → 引导设定 1 年透镜
+  → 第二步：引导定义 30 天交付物
+  → 第三步：读取 constraints.md → 合规性审查
+  → Agent Write → foundation/goals.md（更新 1 年透镜 + 月度副本）
+  → Agent Write → projects/YYYY-MM-{slug}.md（新建月度项目）
+  → 提示运行 /life.daily
+```
+
+### 推送脚本流程 (v4 重写)
+
+```
+life-push.sh (cron 调度，每个时间点独立)
+  → 读取 config.yml 的 webhook.url、webhook.type、data_dir
+  → 检查 {data_dir}/foundation/insight.md 是否存在
+  → Day 1（不存在）：所有时间点均有效
+  → Day 2+（存在）：仅 09:00、22:00 和 --random 有效，其余静默退出
   → curl POST 到 webhook URL
-  → sed 更新 pending.md 标记已推送
+  → 记录到 push-log.md
 ```
 
 ### 历史版本追加（FR-017）
 
-由 Agent 在更新 foundation/ 文件时执行：
-1. 读取文件当前内容
-2. 将旧内容移至新的 `## 历史版本 - {timestamp}` 段落下
-3. 在文件顶部（frontmatter 之后）写入新内容
-4. 更新 frontmatter 的 `updated` 字段
+不变。由 Agent 在更新 foundation/ 文件时执行。
