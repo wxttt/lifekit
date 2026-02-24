@@ -1,7 +1,7 @@
 {
-  "name": "life",
+  "name": "@wxttt/life-kit",
   "version": "1.0.0",
-  "description": "LifeKit - 基于 Dan Koe 框架的生命系统环境配置工具",
+  "description": "LifeKit - A CLI that scaffolds a local, Markdown-based life operating system powered by AI Agent commands",
   "type": "module",
   "bin": {
     "life": "dist/bin/lifekit.js"
@@ -14,15 +14,28 @@
     "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dev": "tsx watch src/bin/lifekit.ts"
+    "dev": "tsx watch src/bin/lifekit.ts",
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "life",
+    "lifekit",
     "dan-koe",
     "life-management",
-    "cli"
+    "sovereignty",
+    "cli",
+    "ai-agent",
+    "claude"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wxttt/life-kit.git"
+  },
+  "homepage": "https://github.com/wxttt/life-kit#readme",
+  "bugs": {
+    "url": "https://github.com/wxttt/life-kit/issues"
+  },
   "engines": {
     "node": ">=20.0.0"
   },
